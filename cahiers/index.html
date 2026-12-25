@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Mes cahiers</title>
+<meta name="description" content="Prendre ses notes à la main sur iPad : cahiers, stylos, formes et schémas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mes cahiers"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="../polices/polices.css"><link rel="stylesheet" href="polices/polices.css">
+<style>
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark;--ft:Syne;--bg:#0b0b10;--ink:#f6f3ee;--mut:#b3b0bb;--pan:color-mix(in srgb,var(--c) 9%,#1b1b23);--lin:rgb(255 255 255/.13);--v:rgb(255 255 255/.12);--bar:color-mix(in srgb,var(--d) 55%,#181820);--ko:#ff7d72;--c:#5f80ff;--c2:#8fe6ff;--d:#070b26;--e:#0a0a12}
+:root.noir{--bg:#000;--bar:#101014;--pan:#17171c}
+:root.clair{color-scheme:light;--bg:#f4f3f8;--ink:#15141d;--mut:#565464;--pan:color-mix(in srgb,var(--c) 9%,#fff);--lin:rgb(0 0 0/.14);--v:rgb(0 0 0/.08);--bar:#fff;--ko:#c22f22}
+@property --c{syntax:'<color>';inherits:true;initial-value:#5f80ff}@property --c2{syntax:'<color>';inherits:true;initial-value:#8fe6ff}@property --d{syntax:'<color>';inherits:true;initial-value:#070b26}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:var(--ft),Syne,Figtree,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}h3{font-size:16px;margin:22px 0 10px;font-weight:600}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;background:var(--v);font-weight:600}.b.c{background:var(--c);color:var(--e)}.b.ko{color:var(--ko)}.b:active{transform:scale(.98)}.b:disabled{opacity:.4}
+.ic{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}.ic:disabled{opacity:.3}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--v);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px #8888}
+input[type=text],input[type=search]{width:100%;min-height:50px;border-radius:16px;border:1.5px solid var(--lin);background:var(--pan);padding:12px 16px;-webkit-user-select:text;user-select:text}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<canvas id="scene" aria-hidden="true"></canvas><div id="amb" aria-hidden="true"></div>
+<style>
+#scene,#amb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .45s;pointer-events:none}#scene.on{opacity:1}
+#amb{opacity:1;z-index:-2;background:radial-gradient(120% 60% at 85% -5%,color-mix(in srgb,var(--c) 42%,transparent),transparent 70%),radial-gradient(90% 45% at 0% 18%,color-mix(in srgb,var(--c2) 13%,transparent),transparent 70%),linear-gradient(var(--d),var(--bg) 75%)}.noir #amb{background:#000}
+:root.anim{transition:--c .5s,--c2 .5s,--d .5s}
+.haut{position:fixed;inset:0 0 auto;padding:calc(16px + var(--st)) 22px 0;display:flex;align-items:center;gap:10px;z-index:3}.haut h1{font-size:23px;letter-spacing:-.03em;margin-right:auto}.haut .ic{background:var(--v)}
+#hub{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#hub::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 24px calc(156px + var(--sb));cursor:pointer}
+.sl>div{width:100%;max-width:860px;will-change:transform,opacity}.sl h2{font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:-.035em;margin-bottom:12px;overflow-wrap:break-word}.sl p{font-size:17px;opacity:.82;margin-bottom:22px}
+.sl .b{min-height:54px;border-radius:27px;min-width:180px;margin:0 4px 8px}
+#pts{position:fixed;left:0;right:0;bottom:calc(104px + var(--sb));display:flex;justify-content:center;z-index:3;pointer-events:none}#pts button{pointer-events:auto;width:22px;height:32px;display:grid;place-items:center}#pts i{height:6px;width:calc(6px + 16px*var(--v2,0));border-radius:3px;background:var(--ink);opacity:calc(.3 + .7*var(--v2,0))}
+#liste{position:fixed;inset:0;overflow-y:auto;padding:calc(84px + var(--st)) 22px calc(130px + var(--sb))}#liste>*{display:block;max-width:720px;margin-inline:auto}
+.mat{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;border-bottom:1px solid var(--lin);max-width:720px;margin:auto}.mat>button:nth-child(2){text-align:left;padding:15px 0}.mat b{display:block;font:700 19px/1.25 var(--ft),Syne,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}.mat span{color:var(--mut);font-size:15px}
+.orb{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--o2),var(--o) 45%,var(--o3) 100%)}
+nav{position:fixed;inset:auto 0 0;padding:0 14px calc(16px + var(--sb));z-index:5;pointer-events:none}nav>div{pointer-events:auto;display:flex;max-width:460px;margin:auto;padding:6px;border-radius:34px;background:var(--bar);box-shadow:0 0 0 1px var(--lin) inset,0 10px 30px rgb(0 0 0/.35)}
+nav button{flex:1;display:grid;justify-items:center;gap:1px;min-height:54px;align-content:center;font-size:13px;font-weight:600;border-radius:28px;color:var(--mut)}nav [aria-current=page]{color:var(--e);background:var(--c)}
+</style>
+<div id="lib">
+  <header class="haut"><h1>Mes cahiers</h1><button class="b" id="inst" hidden>Mettre sur l’écran d’accueil</button></header>
+  <main id="hub" aria-label="Choisir un cahier, glisser à gauche ou à droite"></main><div id="pts"></div>
+  <section id="liste" hidden><input type="search" id="find" placeholder="Chercher un cahier" aria-label="Chercher un cahier"><div id="rows"></div></section>
+  <nav aria-label="Navigation"><div>
+    <button id="nHub"><svg class="i"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</button>
+    <button id="nListe"><svg class="i"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Liste</button>
+    <button id="nNew"><svg class="i"><path d="M12 5v14M5 12h14"/></svg>Nouveau</button>
+    <button id="nReg"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Réglages</button></div></nav>
+</div>
+
+<style>
+#ed{position:fixed;inset:0;background:var(--sf,#121218)}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;-webkit-touch-callout:none;cursor:crosshair}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:0 0}
+.pill{display:flex;align-items:center;padding:4px;border-radius:30px;background:var(--bar);box-shadow:0 0 0 1px var(--lin) inset,0 8px 24px rgb(0 0 0/.3);pointer-events:auto;scrollbar-width:none}.pill::-webkit-scrollbar{display:none}
+#top{position:absolute;inset:calc(12px + var(--st)) 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:4}
+#title{font:700 17px/1.2 var(--ft),Syne,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24vw;min-height:44px;padding-right:14px;text-align:left}#save{font-size:13px;color:var(--mut);padding-right:14px;white-space:nowrap}
+#num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;font-size:15px}#top .ic{width:42px}
+#dock{position:absolute;inset:auto 12px calc(14px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:3}
+#dock.haut2{inset:calc(74px + var(--st)) 12px auto;flex-direction:column-reverse}
+#opts,#pens{max-width:100%;overflow-x:auto;gap:2px}#opts>*,#pens>*{flex:none}#opts b{padding:0 8px 0 14px;font-size:15px}
+.tl{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;position:relative;color:var(--mut)}.tl[aria-pressed=true]{background:var(--c);color:var(--e)}
+.tl i{position:absolute;bottom:6px;width:16px;height:4px;border-radius:2px;background:var(--k)}.tl[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--e)}
+#dock.gauche #pens,#dock.droite #pens{position:fixed;top:50%;left:12px;transform:translateY(-50%);flex-direction:column;max-height:calc(100% - 150px);overflow:auto}#dock.droite #pens{left:auto;right:12px}
+.sw{width:38px;height:44px;display:grid;place-items:center}.sw i{width:26px;height:26px;border-radius:50%;background:var(--k);box-shadow:inset 0 0 0 1px #8886}.sw[aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+input[type=color]{width:40px;height:40px;padding:0;border:0;background:none;border-radius:50%}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border-radius:50%;border:2px solid var(--lin)}
+#mix::-webkit-color-swatch-wrapper,.libre::-webkit-color-swatch-wrapper{border-radius:50%;border:4px solid;border-color:#ff7d72 #ffc043 #4fdc94 #5f80ff}#mix::-webkit-color-swatch,.libre::-webkit-color-swatch{border:0}
+#wid{width:120px;margin:0 4px 0 12px;accent-color:var(--c);height:44px}#dot{width:46px;height:44px;display:grid;place-items:center;overflow:hidden}#dot i{border-radius:50%;background:currentColor}
+#opts .chip{min-height:40px;margin:0 3px;font-size:14px;padding:0 13px}
+#ta{position:absolute;resize:none;border:0;outline:2px dashed var(--c);outline-offset:4px;background:none;padding:0;margin:0;overflow:hidden;font-family:Figtree,sans-serif;font-weight:500;line-height:1.3;-webkit-user-select:text;user-select:text}
+#sel{position:absolute;transform:translateX(-50%);font-size:14px;font-weight:600;z-index:2}#sel button{min-height:44px;padding:0 11px}
+#toast{position:fixed;left:50%;top:calc(80px + var(--st));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:24px;font-weight:600;font-size:15px;max-width:88%;pointer-events:none;z-index:6}
+@media(max-width:700px){#save,#prev,#next,#title{display:none}#top .ic{width:38px}}
+</style>
+<div id="ed" hidden>
+  <div id="stage"><canvas id="base"></canvas><canvas id="live"></canvas>
+    <div id="sel" class="pill" hidden><button data-a="color">Colorer</button><button data-a="dup">Dupliquer</button><button data-a="copy">Copier</button><button data-a="del">Supprimer</button></div>
+  </div>
+  <div id="top">
+    <div class="pill"><button class="ic" id="back" aria-label="Retour aux cahiers"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg></button><button id="title"></button><span id="save" role="status"></span></div>
+    <div class="pill"><button class="ic" id="undo" aria-label="Annuler"><svg class="i"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3"/></svg></button>
+    <button class="ic" id="redo" aria-label="Rétablir"><svg class="i"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 000 10h3"/></svg></button>
+    <button class="ic" id="prev" aria-label="Page précédente"><svg class="i"><path d="M14 7l-5 5 5 5"/></svg></button><span id="num"></span>
+    <button class="ic" id="next" aria-label="Page suivante"><svg class="i"><path d="M10 7l5 5-5 5"/></svg></button>
+    <button class="ic" id="bPages" aria-label="Pages"><svg class="i"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></button>
+    <button class="ic" id="bPaper" aria-label="Papier"><svg class="i"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/></svg></button>
+    <button class="ic" id="bExp" aria-label="Exporter"><svg class="i"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
+    <button class="ic" id="bReg" aria-label="Réglages"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button></div>
+  </div>
+  <div id="dock"><div id="opts" class="pill"></div><div id="pens" class="pill"></div></div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<style>
+dialog{border:0;padding:24px 22px calc(28px + var(--sb));margin:auto auto 0;width:100%;max-width:720px;max-height:88%;border-radius:28px 28px 0 0;background:color-mix(in srgb,var(--d) 50%,var(--bar));color:var(--ink);overflow:auto}dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog h2{font-size:26px;margin-bottom:14px}dialog p{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.opt{padding:7px;font-size:14px;font-weight:500;border-radius:16px;background:var(--v);line-height:1.25;border:2px solid transparent}.opt canvas{width:100%;border-radius:10px;display:block;margin-bottom:5px}.opt[aria-pressed=true]{border-color:var(--c);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.foot{justify-content:flex-end;margin-top:24px}
+.cl{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--o2),var(--o) 55%)}.cl[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.apercu{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}.apercu canvas{width:150px;height:130px}
+</style>
+<dialog id="dlg"></dialog>
+<script src="scene.js"></script><script src="site.js"></script><script src="app.js"></script>
+</body></html>
