@@ -48,12 +48,17 @@ nav button{flex:1;display:grid;justify-items:center;gap:1px;min-height:54px;alig
   <nav aria-label="Navigation"><div>
     <button id="nHub"><svg class="i"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</button>
     <button id="nListe"><svg class="i"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Liste</button>
+    <button id="nCours" hidden><svg class="i"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg>Réviser</button>
     <button id="nNew"><svg class="i"><path d="M12 5v14M5 12h14"/></svg>Nouveau</button>
     <button id="nReg"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Réglages</button></div></nav>
 </div>
 
 <style>
-#ed{position:fixed;inset:0;background:var(--sf,#121218)}
+#ed{position:fixed;inset:0;background:var(--sf,#121218);transform:translate(0)}
+#cours{position:fixed;inset:0 0 0 auto;width:440px;z-index:7;display:flex;flex-direction:column;background:#0b0b10;border-left:1px solid var(--lin)}#cours.plein{width:100%;inset:0;height:auto;border:0}
+#cours header{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) 12px 8px;background:var(--bar)}#cours header b{margin-right:auto;font:700 17px var(--ft),Syne,sans-serif}#cours .ic{background:var(--v)}#cadre{flex:1;width:100%;border:0;background:#0b0b10}
+#ed.partage{right:440px}#ed.partage #save,#ed.partage #title{display:none}
+@media(max-width:900px){#cours:not(.plein){inset:auto 0 0;width:auto;height:50%;border:0}#cours:not(.plein) header{padding-top:8px}#ed.partage{right:0;bottom:50%}#ed.partage #title{display:block}}
 #stage{position:absolute;inset:0;overflow:hidden;touch-action:none;-webkit-touch-callout:none;cursor:crosshair}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:0 0}
 .pill{display:flex;align-items:center;padding:4px;border-radius:30px;background:var(--bar);box-shadow:0 0 0 1px var(--lin) inset,0 8px 24px rgb(0 0 0/.3);pointer-events:auto;scrollbar-width:none}.pill::-webkit-scrollbar{display:none}
@@ -86,6 +91,7 @@ input[type=color]{width:40px;height:40px;padding:0;border:0;background:none;bord
     <button class="ic" id="redo" aria-label="Rétablir"><svg class="i"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 000 10h3"/></svg></button>
     <button class="ic" id="prev" aria-label="Page précédente"><svg class="i"><path d="M14 7l-5 5 5 5"/></svg></button><span id="num"></span>
     <button class="ic" id="next" aria-label="Page suivante"><svg class="i"><path d="M10 7l5 5-5 5"/></svg></button>
+    <button class="ic" id="bCours" aria-label="Cours" hidden><svg class="i"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg></button>
     <button class="ic" id="bPages" aria-label="Pages"><svg class="i"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></button>
     <button class="ic" id="bPaper" aria-label="Papier"><svg class="i"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/></svg></button>
     <button class="ic" id="bExp" aria-label="Exporter"><svg class="i"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
@@ -93,6 +99,7 @@ input[type=color]{width:40px;height:40px;padding:0;border:0;background:none;bord
   </div>
   <div id="dock"><div id="opts" class="pill"></div><div id="pens" class="pill"></div></div>
 </div>
+<aside id="cours" aria-label="Cours" hidden><header><b>Partiels L1</b><button class="chip" id="cLier" hidden></button><button class="ic" id="cGrand" aria-label="Agrandir ou réduire"><svg class="i"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button class="ic" id="cX" aria-label="Fermer le cours"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><iframe id="cadre" title="Partiels L1"></iframe></aside>
 <div id="toast" role="status" hidden></div>
 
 <style>

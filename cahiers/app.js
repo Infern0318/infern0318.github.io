@@ -1,4 +1,5 @@
 {
+for(const k of Object.keys(PAL))Object.freeze(PAL[k]);
 const $=i=>document.getElementById(i),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),root=document.documentElement;
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 const PW=1240,PH0=1754,MM=PW/210;let PH=PH0; // la page s'allonge toute seule quand on écrit en bas
@@ -173,7 +174,7 @@ function teinte(){const[d,c,e]=S.couleurs(),st=root.style;root.classList.remove(
 function glisse(){const w=hub.clientWidth||1;S.pos=Math.max(0,Math.min(S.ids.length-1,hub.scrollLeft/w));teinte();[...hub.children].forEach((n,i)=>{const d=i-S.pos,x=n.firstChild;if(Math.abs(d)<1.2){x.style.transform=`translateX(${-d*w*.32}px) scale(${1-Math.abs(d)*.12})`;x.style.opacity=Math.max(0,1-Math.abs(d)*1.7)}});[...$('pts').children].forEach((n,i)=>n.style.setProperty('--v2',Math.max(0,1-Math.abs(i-S.pos))));S.go()}
 hub.addEventListener('scroll',()=>vue==='hub'&&!book&&glisse(),{passive:true});addEventListener('resize',()=>{if(!book){hub.scrollLeft=Math.round(S.pos)*hub.clientWidth;glisse()}});
 addEventListener('keydown',e=>{if(book||vue!=='hub'||$('dlg').open)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)hub.scrollTo({left:(Math.round(S.pos)+d)*hub.clientWidth,behavior:'smooth'})});
-function voir(v){vue=v;const h=v==='hub'&&!book;hub.hidden=!h;$('pts').hidden=!h||S.ids.length>14;$('liste').hidden=v!=='liste';$('nHub').toggleAttribute('aria-current',false);for(const[k,n]of[['hub','nHub'],['liste','nListe']])v===k?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current');S.on=h;$('scene').classList.toggle('on',h);if(h){hub.scrollLeft=Math.round(S.pos)*hub.clientWidth;S.saut();glisse()}else if(!book)setAcc(hubL[Math.round(S.pos)]?.color)}
+function voir(v){vue=v;const h=v==='hub'&&!book;hub.hidden=!h;$('pts').hidden=!h||S.ids.length>14;$('liste').hidden=v!=='liste';$('nHub').toggleAttribute('aria-current',false);for(const[k,n]of[['hub','nHub'],['liste','nListe']])v===k?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current');S.on=h;$('scene').classList.toggle('on',h);if($('cours')&&!$('cours').hidden)fermerCours();if(h){hub.scrollLeft=Math.round(S.pos)*hub.clientWidth;S.saut();glisse()}else if(!book)setAcc(hubL[Math.round(S.pos)]?.color)}
 $('nHub').onclick=()=>voir('hub');$('nListe').onclick=()=>voir('liste');$('nNew').onclick=()=>edit();$('nReg').onclick=$('bReg').onclick=()=>reglages();$('find').oninput=rows;
 
 const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
@@ -190,12 +191,14 @@ function paperPick(st,acc,on){const d=el('<div><h3>Papier</h3><div class="grid">
   const fill=()=>{g.replaceChildren(...Object.entries(PAPERS).map(([k,n])=>{const b=el(`<button class="opt" data-v="${k}"></button>`);b.append(mini(100,76,c=>{const o=PH;PH=PH0;c.scale(.26,.26);if(k==='plan')c.translate(-430,-720);if(k==='musique')c.translate(-40,-100);if(k==='cornell'){c.scale(.31,.31);c.translate(0,-0)}paper(c,k,st.t,acc(),st.g);PH=o}),n);b.onclick=()=>{st.p=k;press(g,k);on?.()};return b}));press(g,pat(st.p))};
   r.append(...Object.entries(TINTS).map(([k,n])=>{const b=el(`<button class="chip" data-v="${k}"><i></i>${n}</button>`);b.onclick=()=>{st.t=k;press(r,k);fill();on?.()};return b}));press(r,st.t);chipset(e,{0:'Serré',1:'Normal',2:'Large'},st.g,k=>{st.g=+k;fill();on?.()});
   d.maj=()=>{r.querySelectorAll('[data-v]').forEach(b=>b.firstChild.style.background=surf(b.dataset.v,acc()));fill()};d.maj();return d}
-function edit(b){const st={p:b?pat(b.p):R.p,t:b?b.t:R.t,g:b?b.g??1:R.g,c:b?pal(b)[1]:TEINTES[actifs().length%TEINTES.length],f:b?forme(b):Object.keys(FORMES_N)[actifs().length%13]};
-  const d=el(`<div><h2>${b?'Personnaliser le cahier':'Nouveau cahier'}</h2><div class="apercu"><canvas width="300" height="260" aria-hidden="true"></canvas><input type="text" id="bname" maxlength="60" placeholder="Nom du cahier" aria-label="Nom du cahier"></div><h3>Couleur</h3><div id="cols"></div><h3>Forme</h3><div class="grid"></div></div>`),i=d.querySelector('input'),cx=d.querySelector('canvas').getContext('2d'),g=d.querySelector('.grid');i.value=b?.name||'';
+function edit(b){const st={p:b?pat(b.p):R.p,t:b?b.t:R.t,g:b?b.g??1:R.g,m:b?.mat||'',c:b?pal(b)[1]:TEINTES[actifs().length%TEINTES.length],f:b?forme(b):Object.keys(FORMES_N)[actifs().length%13]};
+  const d=el(`<div><h2>${b?'Personnaliser le cahier':'Nouveau cahier'}</h2><div class="apercu"><canvas width="300" height="260" aria-hidden="true"></canvas><input type="text" id="bname" maxlength="60" placeholder="Nom du cahier" aria-label="Nom du cahier"></div>${window.SITE?'<h3>Matière</h3><div class="chips" id="mats"></div>':''}<h3>Couleur</h3><div id="cols"></div><h3>Forme</h3><div class="grid"></div></div>`),i=d.querySelector('input'),cx=d.querySelector('canvas').getContext('2d'),g=d.querySelector('.grid');i.value=b?.name||'';
   const pp=paperPick(st,()=>st.c),forms=()=>{nuage(cx,st.f,palette(st.c),300,260,3600,2);g.replaceChildren(...Object.entries(FORMES_N).map(([k,n])=>{const x=el(`<button class="opt" data-v="${k}"></button>`);x.append(mini(90,66,c=>nuage(c,k,palette(st.c),90,66)),n);x.onclick=()=>{st.f=k;press(g,k);nuage(cx,k,palette(st.c),300,260,3600,2)};return x}));press(g,st.f)};forms();
+  /* Choisir une matière reprend sa couleur, sa forme et son nom dans Partiels L1 */
+  if(window.SITE)chipset(d.querySelector('#mats'),{'':'Aucune',...MATN},st.m,m=>{const av=i.value.trim();st.m=m;if(m){st.c=PAL[m][1];st.f=m;if(!av||Object.values(MATN).includes(av))i.value=MATN[m];press(d.querySelector('#cols'),st.c);forms();pp.maj()}});
   let ct;couleurs(d.querySelector('#cols'),st.c,c=>{st.c=c;clearTimeout(ct);ct=setTimeout(()=>{forms();pp.maj()},60)});
   const f=el(`<div class="row foot"><button class="b ko" ${b?'':'hidden'} style="margin-right:auto">Supprimer</button><button class="b">Annuler</button><button class="b c">${b?'Enregistrer':'Créer'}</button></div>`),[del,no,ok]=f.children;
-  no.onclick=()=>dlg.close();ok.onclick=()=>{const name=i.value.trim()||'Cahier sans nom',v={name,color:st.c,forme:st.f,p:st.p,t:st.t,g:st.g};dlg.close();if(b){Object.assign(b,v);putBook(b);if(book){setAcc(b.color);head2();dark=isDark(meta().t,b.color);options();redraw()}else shelf()}else{const n={id:uid(),...v,pages:[{id:uid(),p:st.p,t:st.t,g:st.g}]};putBook(n);enter(n)}};
+  no.onclick=()=>dlg.close();ok.onclick=()=>{const name=i.value.trim()||'Cahier sans nom',v={name,mat:st.m,color:st.c,forme:st.f,p:st.p,t:st.t,g:st.g};dlg.close();if(b){Object.assign(b,v);putBook(b);if(book){setAcc(b.color);head2();dark=isDark(meta().t,b.color);options();redraw()}else shelf()}else{const n={id:uid(),...v,pages:[{id:uid(),p:st.p,t:st.t,g:st.g}]};putBook(n);enter(n)}};
   i.onkeydown=e=>{if(e.key==='Enter')ok.click()};
   del.onclick=()=>ask(`Supprimer « ${b.name} » ?`,'Toutes ses pages seront effacées définitivement.','Supprimer',()=>{b.del=true;const ps=b.pages;b.pages=[ps[0]];putBook(b);clearTimeout(pushT);dirty=false;if(book)leave();else shelf();for(const p of ps)wipe(p.id)});
   if(b)pp.querySelector('h3').textContent='Papier des prochaines pages';show(d,pp,f)}
@@ -230,14 +233,14 @@ const meta=()=>book.pages[pi];
 function enter(b,n=0){book=b;$('lib').hidden=true;$('ed').hidden=false;voir(vue);setAcc(b.color);size();openPage(Math.min(b.at??n,b.pages.length-1))}
 async function leave(){commitText();await flush();unwatch?.();unwatch=null;book=pid=null;$('ed').hidden=true;$('lib').hidden=false;shelf();voir(vue)}
 async function openPage(i){commitText();if(pid&&dirty)await flush();pi=i;const id=pid=meta().id;book.at=i;items=[];past=[];future=[];pick([]);PH=meta().h||PH0;dark=isDark(meta().t,book.color);options();fit();head2();hist();redraw();
-  const r=await getPage(id);if(id!==pid)return;if(r&&!dirty)items=r.items;say(okTxt());redraw();watch()}
-function head2(){$('title').textContent=book.name;$('num').textContent=`${pi+1} / ${book.pages.length}`;$('prev').disabled=!pi}
+  const r=await getPage(id);if(id!==pid)return;if(r&&!dirty)items=r.items;say(okTxt());redraw();watch();if(!cours.hidden)entete()}
+function head2(){$('title').textContent=book.name;$('title').title=meta().ct||'';if(meta().ct)$('title').textContent=book.name+' · '+meta().ct;$('num').textContent=`${pi+1} / ${book.pages.length}`;$('prev').disabled=!pi}
 function hist(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
 function grandir(n){const b=n.length?bb(n[n.length-1])[3]:0;if(b>PH-420&&PH<5200){PH=meta().h=Math.min(5200,Math.round(Math.max(PH,b)+900));requestAnimationFrame(()=>redraw())}}
 function setItems(n,skip){if(!skip&&n.length>items.length)grandir(n);if(!skip){past.push(items);if(past.length>80)past.shift();future=[]}items=n;hist();dirty=true;say('…');clearTimeout(saveT);saveT=setTimeout(store,350)}
 async function store(){clearTimeout(saveT);if(!dirty||!pid)return;dirty=false;const id=pid,b=book;const w=lset('pg:'+id,{items,u:Date.now(),dirty:true});b.u=Date.now();await w;await lset('nb:'+b.id,{...b});if(pid===id&&!dirty)say(okTxt());clearTimeout(pushT);pushT=setTimeout(()=>send(id,b),1800)}
 async function send(id,b){clearTimeout(pushT);await pushPage(id);if(pid===id&&!dirty)say(okTxt());pushBook(b)}
-async function flush(){const id=pid,b=book;if(!id)return;const d=dirty;if(d)await store();const r=await lget('pg:'+id);if(r?.dirty)send(id,b)}
+async function flush(){const id=pid,b=book;if(!id)return;const d=dirty;if(d||!mem.has('min:'+id))miniature();if(d)await store();const r=await lget('pg:'+id);if(r?.dirty)send(id,b)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){commitText();flush()}});addEventListener('pagehide',()=>store());
 function undo(){if(!past.length)return;future.push(items);const p=past.pop();pick([]);setItems(p,1);redraw()}
 function redo(){if(!future.length)return;past.push(items);const p=future.pop();pick([]);setItems(p,1);redraw()}
@@ -378,7 +381,7 @@ function schemas(){const d=el('<div><h2>Ajouter un schéma</h2><p style="margin:
 $('bPaper').onclick=()=>{const m=meta(),on=()=>{dark=isDark(m.t,book.color);putBook(book);redraw();options()};const f=el('<div class="row foot"><button class="b">Appliquer à tout le cahier</button><button class="b c">OK</button></div>');f.children[0].onclick=()=>{for(const p of book.pages){p.p=m.p;p.t=m.t;p.g=m.g}book.p=m.p;book.t=m.t;book.g=m.g;on();dlg.close();toast('Papier appliqué à toutes les pages')};f.children[1].onclick=()=>dlg.close();show(el('<h2>Papier de cette page</h2>'),paperPick(m,()=>book.color,on),f)};
 function paint(c,m,its,s){const d=dark,o=PH;dark=isDark(m.t,book.color);PH=m.h||PH0;c.scale(s,s);c.beginPath();c.rect(0,0,PW,PH);c.clip();paper(c,m.p,m.t,book.color,m.g);its.forEach(i=>draw(c,i));dark=d;PH=o}
 $('bPages').onclick=async()=>{commitText();if(dirty)await store();const d=el('<div><h2>Pages</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(118px,1fr))"></div><div class="row foot"><button class="b ko" style="margin-right:auto">Supprimer cette page</button><button class="b">Dupliquer</button><button class="b c">Ajouter une page</button></div></div>'),g=d.querySelector('.grid'),[del,dup,add]=d.querySelector('.foot').children;
-  const bs=book.pages.map((p,i)=>{const b=el(`<button class="opt" aria-pressed="${i===pi}">Page ${i+1}</button>`);b.onclick=()=>{dlg.close();openPage(i)};g.append(b);return b});
+  const bs=book.pages.map((p,i)=>{const b=el(`<button class="opt" aria-pressed="${i===pi}">Page ${i+1}</button>`);if(p.ct)b.append(el("<br>"),p.ct);b.onclick=()=>{dlg.close();openPage(i)};g.append(b);return b});
   add.onclick=()=>{dlg.close();addPage()};
   dup.onclick=async()=>{const m=meta(),n={...m,id:uid()};await lset('pg:'+n.id,{items:items.map(i=>({...i,i:uid()})),u:Date.now(),dirty:true});book.pages.splice(pi+1,0,n);putBook(book);pushPage(n.id);dlg.close();openPage(pi+1);toast('Page dupliquée')};
   del.disabled=book.pages.length<2;del.onclick=()=>ask(`Supprimer la page ${pi+1} ?`,'Son contenu sera effacé définitivement.','Supprimer',()=>{const id=pid;clearTimeout(pushT);dirty=false;pid=null;book.pages.splice(pi,1);putBook(book);wipe(id);openPage(Math.max(0,pi-1))});
@@ -396,11 +399,38 @@ $('bExp').onclick=()=>{commitText();const d=el('<div><h2>Exporter</h2><p></p><h3
       obj(k,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 ${ht}]/Resources<</XObject<</I ${k+2} 0 R>>>>/Contents ${k+1} 0 R>>`);obj(k+1,`<</Length ${s.length}>>stream\n${s}\nendstream`);off[k+2]=len;w(`${k+2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`);w(j);w('\nendstream\nendobj\n');c.width=0}
     const x=len,n=off.length;w(`xref\n0 ${n}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})},name+'.pdf');show(d)};
 
+/* ---------- Lien avec Partiels L1 (seulement sur le site, où les deux apps partagent leurs données) ---------- */
+const MATN={ma:'Mathématiques',ph:'Physique',me:'Mécanique',ch:'Chimie',bi:'Biologie',in:'Informatique',ig:'Ingénierie',an:'Anglais scientifique',sc:'Sens critique et méthode',mb:'Maths à son rythme',en:'Sciences et énergie',lu:'Sciences et lumière',co:'Codage et information'};
+const cours=$('cours'),cadre=$('cadre');let plein=false,ici={};
+/* Miniature lue par Partiels L1 pour montrer tes pages dans la matière ou le chapitre */
+function miniature(){if(!window.SITE||!book||!pid)return;try{const c=document.createElement('canvas');c.width=240;c.height=300;paint(c.getContext('2d'),meta(),items,240/PW);lset('min:'+pid,c.toDataURL('image/jpeg',.8))}catch{}}
+function ouvrirCours(h,grand){if(!window.SITE)return;plein=!!grand;const u='../#'+(h||'accueil');cours.hidden=false;$('nCours').setAttribute('aria-current','page');
+  try{if(cadre.contentWindow.location.pathname==='/'&&cadre.src)cadre.contentWindow.location.hash=h||'accueil';else cadre.src=u}catch{cadre.src=u}disposer()}
+function fermerCours(){cours.hidden=true;$('nCours').removeAttribute('aria-current');disposer()}
+function disposer(){const on=!cours.hidden;cours.classList.toggle('plein',plein||!book);$('ed').classList.toggle('partage',on&&!plein&&!!book);$('cGrand').hidden=!book;S.on=!on&&!book&&vue==='hub';S.go();cadre.contentDocument?.documentElement.classList.toggle('dansnotes',true);entete()}
+/* Chapitre affiché dans le panneau */
+function entete(){ici={};try{const d=cadre.contentDocument,h=cadre.contentWindow.location.hash.slice(1),m=h.match(/^([mc])-(.+)$/);if(m){const t=d.querySelector('#vue h1')?.textContent||'';if(m[1]==='c')ici={ch:m[2],titre:t,mat:d.querySelector('#vue [data-go^="m-"]')?.dataset.go.slice(2)};else ici={mat:m[2]}}}catch{}
+  const l=$('cLier');l.hidden=!book&&!ici.mat;if(book){l.hidden=!ici.ch;l.textContent=meta().ch===ici.ch?'Chapitre lié':'Lier à cette page';l.setAttribute('aria-pressed',meta().ch===ici.ch)}else{l.textContent=ici.ch?'Prendre des notes':'Mes notes';l.setAttribute('aria-pressed','false')}}
+$('cLier').onclick=()=>{if(!book)return demande(ici.ch?`e-${ici.mat}-${ici.ch}`:`n-${ici.mat}`,ici.titre);const m=meta();if(m.ch===ici.ch){delete m.ch;delete m.ct}else{m.ch=ici.ch;m.ct=ici.titre}putBook(book);head2();entete();toast(m.ch?'Page liée au chapitre':'Lien retiré')};
+$('cX').onclick=fermerCours;$('cGrand').onclick=()=>{plein=!plein;disposer()};
+cadre.addEventListener('load',()=>{try{cadre.contentWindow.addEventListener('hashchange',()=>setTimeout(entete,60))}catch{}setTimeout(disposer,120)});
+$('nCours').onclick=()=>{const b=vue==='hub'&&hubL[Math.round(S.pos)];ouvrirCours(b?.mat?'m-'+b.mat:'',true)};
+$('bCours').onclick=()=>{if(!cours.hidden)return fermerCours();ouvrirCours(meta().ch?'c-'+meta().ch:book.mat?'m-'+book.mat:'')};
+const nouveauMat=m=>{const c=PAL[m][1];return{id:uid(),name:MATN[m],mat:m,color:c,forme:FORMES_N[m]?m:'pe',p:R.p,t:R.t,g:R.g,pages:[{id:uid(),p:R.p,t:R.t,g:R.g}]}};
+/* Demandes venues de Partiels L1 : p-page, n-matière, e-matière-chapitre */
+async function demande(h,titre){const m=h.match(/^(p|n|e)-([\w]+)(?:-([\w]+))?$/);if(!m)return;const[,k,a,ch]=m;commitText();
+  if(k==='p'){const b=actifs().find(b=>b.pages.some(p=>p.id===a));if(!b)return toast('Cette page n’existe plus');fermerCours();b.at=b.pages.findIndex(p=>p.id===a);if(book===b)openPage(b.at);else{if(book)await leave();enter(b)}return}
+  if(!MATN[a])return;let b=actifs().find(b=>b.mat===a),neuf=!b;if(neuf){b=nouveauMat(a);putBook(b)}
+  if(k==='e'){let i=b.pages.findIndex(p=>p.ch===ch);if(i<0){const l=b.pages[b.pages.length-1],vide=neuf||(b.pages.length===1&&!(await getPage(l.id))?.items.length&&!l.ch);if(!vide)b.pages.push({id:uid(),p:b.p,t:b.t,g:b.g});i=b.pages.length-1;Object.assign(b.pages[i],{ch,ct:titre||''});putBook(b);toast('Nouvelle page liée au chapitre')}b.at=i}
+  fermerCours();if(book===b)openPage(b.at||0);else{if(book)await leave();enter(b)}}
+function lireLien(){const h=location.hash.slice(1);if(!/^[pne]-/.test(h))return;history.replaceState(null,'',location.pathname);let t='';try{t=localStorage.getItem('cahiers-titre')||''}catch{}demande(h,t)}
+if(window.SITE){$('nCours').hidden=$('bCours').hidden=false;addEventListener('hashchange',lireLien);addEventListener('message',e=>{if(e.origin===location.origin&&typeof e.data?.cahiers==='string')demande(e.data.cahiers,String(e.data.titre||''))})}
+
 /* ---------- Démarrage ---------- */
 if(T[tool].c)lastInk=tool;
 applyR();
 document.fonts?.ready.then(()=>book&&redraw());document.fonts?.load?.('500 30px Figtree').catch(()=>{});
-(async()=>{await openDB;for(const id of await lget('index')||[]){const b=await lget('nb:'+id);if(b)books.set(id,b)}shelf();voir('hub');
+(async()=>{await openDB;for(const id of await lget('index')||[]){const b=await lget('nb:'+id);if(b)books.set(id,b)}shelf();voir('hub');if(window.SITE)lireLien();
   const h=window.claude?.hot,start=d=>{const b=books.get(d?.b);if(b&&!b.del&&!book)enter(b)};h?.snapshot?.(()=>{store();return{b:book?.id}});h?.ready?h.ready(start):start(h?.data);
   if(window.SITE)SITE({el,show,dlg,toast,$,pret:x=>dl=x});
   connect().catch(()=>{cloudErr=true});window.claude?.use?.('downloads').then(x=>x&&(dl=x)).catch(()=>{})})();
