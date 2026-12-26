@@ -21,7 +21,9 @@ const PERSO={id:'pe',nom:'Mes cours',sem:0,coul:PAL.pe[1],encre:'#0a0a12',ch:[]}
 const mats=()=>PERSO.ch.length?[...MAT,PERSO]:MAT;
 const mat=id=>id=='pe'?PERSO:MAT.find(m=>m.id==id);
 const chaps=()=>mats().flatMap(m=>m.ch),chap=id=>chaps().find(c=>c.id==id);
-const cartesDe=c=>c._c??=c.bl.flatMap(b=>b[0]=='D'?[{r:T(b[1]),v:T(b[2]),s:b[1]}]:b[0]=='F'?[{r:T(b[1]),v:tex(b[2],1),s:b[1]}]:b[0]=='C'?[{r:T(b[1]),v:T(b[2]),s:b[1]}]:[]).map(k=>({...k,id:c.id+'-'+hash(k.s),c}));
+/* Cartes du cours, plus celles créées depuis Mes cahiers (notes.js) */
+const cartesDe=c=>{const n=window.CARTES_NOTES?.(c);return n?.length?[...cartesCours(c),...n]:cartesCours(c)};
+const cartesCours=c=>c._c??=c.bl.flatMap(b=>b[0]=='D'?[{r:T(b[1]),v:T(b[2]),s:b[1]}]:b[0]=='F'?[{r:T(b[1]),v:tex(b[2],1),s:b[1]}]:b[0]=='C'?[{r:T(b[1]),v:T(b[2]),s:b[1]}]:[]).map(k=>({...k,id:c.id+'-'+hash(k.s),c}));
 const qcmDe=c=>c._q??=c.bl.filter(b=>b[0]=='Q').map(b=>({id:c.id+'-'+hash(b[1]),t:b[1],o:b[2].split(' || '),x:b[3]||'',c}));
 const exosDe=c=>c._x??=c.bl.filter(b=>b[0]=='X').map(b=>({id:c.id+'-'+hash(b[2]),n:+b[1],t:b[2],i:b[3],e:b[4].split(' ;; '),c}));
 
@@ -104,7 +106,7 @@ const carte=()=>{const k=ses.f[0];if(!k){const n=ses.ok+ses.ko;return `<div styl
 const m=mat(k.c.mid);return `<div style="${coul(m)}"><div class="top" style="align-items:center;margin-bottom:12px"><div class="pg" style="flex:1"><div style="width:${100*ses.fait/(ses.fait+ses.f.length)}%"></div></div><button class="ic" data-a="quitter" aria-label="Quitter la session">${ic('x')}</button></div>
 <div class="scene ent"><button class="fc" id="fc" data-a="flip" aria-label="Retourner la carte"><span class="fa r"><small>${m.nom} · ${esc(k.c.titre)}</small><div>${k.r}</div><small>Toucher pour retourner</small>${motif(m)}</span><span class="fa v"><div>${k.v}</div></span></button></div>
 <div id="no" style="visibility:hidden"><div class="no"><button class="b s" data-a="note" data-n="0">À revoir<small>bientôt</small></button><button class="b s" data-a="note" data-n="1">Presque<small>${delai(k.id,1)}</small></button><button class="b c" data-a="note" data-n="2">Je sais<small>${delai(k.id,2)}</small></button></div><p class="m" style="text-align:center;margin-top:12px">Ou glisse la carte : à droite tu sais, à gauche tu revois</p></div></div>`};
-const lancer=(sc)=>{const cs=sc.ch?[chap(sc.ch)]:sc.m?mat(sc.m).ch:mats().filter(enSem).flatMap(m=>m.ch);let f=file(cs);if(!f.length)f=mel(cs.flatMap(cartesDe)).slice(0,20);ses={f,sc,ok:0,ko:0,fait:0};figer();go('cartes')};
+const lancer=(sc)=>{const cs=sc.ch?[chap(sc.ch)]:sc.m?mat(sc.m).ch:mats().filter(enSem).flatMap(m=>m.ch);let f=file(cs);if(sc.n){const a=chaps().flatMap(cartesDe).filter(k=>k.note);f=[...mel(a.filter(due)),...mel(a.filter(k=>!due(k)))].slice(0,20)}if(!f.length)f=mel(cs.flatMap(cartesDe)).slice(0,20);ses={f,sc,ok:0,ko:0,fait:0};figer();go('cartes')};
 let vol=false;const partir=n=>{const s=$('.scene');if(vol)return;if(!s||matchMedia('(prefers-reduced-motion:reduce)').matches)return noteS(n);vol=true;s.classList.remove('ent');s.classList.add('lib');s.style.setProperty('--fb',n==2?'#2fd684':n?'#ffc043':'#ff5a4d');s.style.setProperty('--fo',.6);s.style.transform=n==1?'translateY(-110%) scale(.9)':`translateX(${n?130:-130}%) rotate(${n?16:-16}deg)`;s.style.opacity=0;setTimeout(()=>{vol=false;if(ses)noteS(n)},240)};
 const noteS=n=>{const k=ses.f.shift();noter(k.id,n);if(n)ses.ok++;else{ses.ko++;ses.f.splice(Math.min(4,ses.f.length),0,k)}if(n)ses.fait++;figer();rendre()};
 
@@ -179,7 +181,7 @@ const restaurer=()=>{try{const j=JSON.parse($('#svt').value);if(!j.st?.cartes)th
 /* ---------- Actions ---------- */
 const A={
 ferme,regl:reglages,imcopie,imcolle,exporter,restaurer,pt:d=>vers(+d.i),pas:d=>vers(hubM().findIndex(m=>m.id==hub)+ +d.d),importer,imok,demander,
-session:d=>lancer({m:d.m,ch:d.ch}),flip:()=>{if(glissé)return;$('#fc').classList.toggle('re');$('#no').style.visibility='visible'},note:d=>partir(+d.n),encore:()=>lancer(ses.sc),reprendre:()=>{ses=reprise();rendre()},quitter:()=>{figer();ses=null;go('accueil')},
+session:d=>lancer({m:d.m,ch:d.ch,n:d.n}),flip:()=>{if(glissé)return;$('#fc').classList.toggle('re');$('#no').style.visibility='visible'},note:d=>partir(+d.n),encore:()=>lancer(ses.sc),reprendre:()=>{ses=reprise();rendre()},quitter:()=>{figer();ses=null;go('accueil')},
 sem:d=>{st.sem=+d.n;if(!d.r)hub=null;st.sts=Date.now();save();rendre();if(d.r)reglages()},ong:d=>{ong=d.k;rendre();scrollTo(0,0);place(0)},vers:d=>{ongN=d.k;go('c-'+d.id)},refaire:()=>{delete st.qp[qz.c];save();rendre();scrollTo(0,0)},
 lu:d=>{if(st.lus[d.id])delete st.lus[d.id];else{st.lus[d.id]=Date.now();compte()}save();rendre()},
 rep:(d,b)=>{const q=qcmDe(chap(d.c)).find(q=>q.id==d.q),z=b.closest('.q'),i=+d.i,p=st.qp[d.c];if(p.r[q.id]!=null)return;p.r[q.id]=i;z.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(o.dataset.i=='0')o.classList.add('ok')});if(i)b.classList.add('ko');z.querySelector('.x').innerHTML=juste(q,i);qz.f++;if(!i)qz.ok++;$('#qzt').textContent=qz.f+' sur '+qz.n;$('#qzb').style.width=100*qz.f/qz.n+'%';if(qz.f==qz.n)finQcm();compte();save()},
@@ -205,6 +207,7 @@ const glisse=()=>{const f=$('#fc');if(!f)return;let x0=null,dx=0;const s=f.paren
 
 /* ---------- Démarrage ---------- */
 const occupe=()=>dlg.open||ses||exa&&!exa.fini||route()[0]=='c'&&scrollY>200||document.querySelector('.exo[data-n]:not([data-n="0"])')||document.activeElement?.id=='rq';
+window.majCartes=()=>{if(!occupe())rendre()};
 const h=window.claude?.hot;h?.snapshot?.(()=>({rq,ou,om,fx,opt}));
 const start=d=>{if(d){rq=d.rq||'';ou=d.ou||'F';om=d.om||'';fx=d.fx||'';opt=d.opt||opt}rendre()};
 /* Rouvre la dernière page, au même endroit */

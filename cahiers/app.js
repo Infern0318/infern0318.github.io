@@ -24,7 +24,7 @@ const T={
  anglaise:{n:'Plume anglaise',w:14,a:4,b:44,c:'ink'},ronde:{n:'Ronde',w:12,a:4,b:40,c:'ink'},encre:{n:'Pinceau à encre',w:24,a:8,b:80,c:'ink'},
  couleur:{n:'Crayon de couleur',w:14,a:4,b:50,c:'#ff7d72'},fusain:{n:'Fusain',w:22,a:8,b:80,c:'ink'},craie:{n:'Craie',w:18,a:6,b:60,c:'#ffb15c'},aqua:{n:'Aquarelle',w:44,a:14,b:140,c:'#5fdcee'},
  neon:{n:'Néon',w:9,a:3,b:36,c:'#ff8fc6'},arc:{n:'Arc-en-ciel',w:10,a:3,b:50,c:'ink'},double:{n:'Double trait',w:14,a:6,b:50,c:'#7f9cff'},tirets:{n:'Tirets',w:5,a:2,b:20,c:'ink'},perles:{n:'Pointillés',w:7,a:3,b:30,c:'#4fdc94'},
- regle:{n:'Règle'}};
+ regle:{n:'Règle'},cache:{n:'Cache'}};
 /* Stylos cachés de la barre au départ : on les choisit dans « Tous les stylos » */
 const PLUS=['gel','fin','italique','gothique','calame','anglaise','ronde','encre','couleur','fusain','craie','aqua','neon','arc','double','tirets','perles'];if(window.SITE)T.dictee={n:'Dictée'};
 let tool='plume',exact=true,finger=true,penSeen=false;
@@ -101,19 +101,20 @@ function draw(c,it){
   }else if(it.t==='f'){
     if(it.d)c.setLineDash([it.w*3+6,it.w*2+6]);
     lines(it).forEach((l,i)=>{c.beginPath();l.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));if(i)c.setLineDash(l.h?[it.w*2+5,it.w*2+5]:[]);if(it.f&&!i&&!OPEN[it.k]){c.globalAlpha=it.o||.22;c.fill();c.globalAlpha=1}c.stroke()})
+  }else if(it.t==='m'){dessineCache(c,it)
   }else if(it.t==='i'){const g=poses.get(it.id);if(g)c.drawImage(g,it.x,it.y,it.X-it.x,it.Y-it.y);else{c.globalAlpha=.3;c.strokeRect(it.x,it.y,it.X-it.x,it.Y-it.y)}
   }else if(it.t==='t'){c.font=`500 ${it.s}px Figtree,sans-serif`;c.textBaseline='middle';c.textAlign=it.a?'center':'left';wrap(it).forEach((l,i)=>c.fillText(it.a?l.trim():l,it.a?it.x+it.W/2:it.x,it.y+it.s*1.3*(i+.5)))}
   c.restore()}
 const boxes=new WeakMap();
 function bb(it){let b=boxes.get(it);if(b)return b;
   if(it.t==='s'){b=[1e9,1e9,-1e9,-1e9];for(let i=0;i<it.p.length;i+=3){b[0]=Math.min(b[0],it.p[i]);b[1]=Math.min(b[1],it.p[i+1]);b[2]=Math.max(b[2],it.p[i]);b[3]=Math.max(b[3],it.p[i+1])}}
-  else if(it.t==='f'||it.t==='i')b=[Math.min(it.x,it.X),Math.min(it.y,it.Y),Math.max(it.x,it.X),Math.max(it.y,it.Y)];
+  else if(it.t==='f'||it.t==='i'||it.t==='m')b=[Math.min(it.x,it.X),Math.min(it.y,it.Y),Math.max(it.x,it.X),Math.max(it.y,it.Y)];
   else{const l=wrap(it);const w=it.a?it.W:Math.max(20,...l.map(s=>M.measureText(s).width));b=[it.x,it.y,it.x+w,it.y+l.length*it.s*1.3]}
   const m=(it.w||0)*(it.k==='neon'?1.6:it.t==='s'?.95:.7);b=[b[0]-m,b[1]-m,b[2]+m,b[3]+m];boxes.set(it,b);return b}
 const union=a=>a.map(bb).reduce((u,b)=>[Math.min(u[0],b[0]),Math.min(u[1],b[1]),Math.max(u[2],b[2]),Math.max(u[3],b[3])]);
 function move(it,ax,ay,sx,sy,dx,dy){const fx=x=>ax+(x-ax)*sx+dx,fy=y=>ay+(y-ay)*sy+dy,s=Math.sqrt(Math.abs(sx*sy))||1,o={...it};
   if(it.t==='s'){o.p=it.p.map((v,i)=>i%3===0?fx(v):i%3===1?fy(v):v);o.w=it.w*s}
-  else if(it.t==='f'||it.t==='i')Object.assign(o,{x:fx(it.x),y:fy(it.y),X:fx(it.X),Y:fy(it.Y)});
+  else if(it.t==='f'||it.t==='i'||it.t==='m')Object.assign(o,{x:fx(it.x),y:fy(it.y),X:fx(it.X),Y:fy(it.Y)});
   else Object.assign(o,{x:fx(it.x),y:fy(it.y),W:it.W*s,s:it.s*s});return o}
 
 /* ---------- Schémas prêts à l'emploi (boîte 700 × 500) ---------- */
@@ -319,7 +320,7 @@ function shelf(){if(book)return;const at=hubL[Math.round(S.pos)]?.id;hubL=actifs
     (()=>{const n=el(`<div class="sl"><div><h2>${hubL.length?'Nouveau cahier':'Premier cahier'}</h2><p>Choisis sa couleur, sa forme et son papier</p><button class="b c">Créer</button>${window.SITE?'<button class="b">Importer un PDF</button>':''}</div></div>`);n.onclick=()=>edit();const im=n.querySelectorAll('button')[1];if(im)im.onclick=e=>{e.stopPropagation();const k=actifs().length;choisir(fs=>importer(fs,{c:TEINTES[k%TEINTES.length],f:'pe',m:'',p:R.p,t:R.t,g:R.g}))};return n})());
   $('pts').replaceChildren(...S.ids.map((_,i)=>{const b=el(`<button aria-label="${hubL[i]?'':'Nouveau cahier'}"><i></i></button>`);if(hubL[i])b.setAttribute('aria-label',hubL[i].name);b.onclick=()=>hub.scrollTo({left:i*hub.clientWidth,behavior:'smooth'});return b}));$('pts').hidden=S.ids.length>14;
   const i=Math.max(0,hubL.findIndex(b=>b.id===at));hub.scrollLeft=i*hub.clientWidth;S.pos=i;glisse();S.prepare();rows();rappel()}
-function rows(){chercheDans($('find').value.trim());$('tri').replaceChildren();chipset($('tri'),{recent:'Récents',nom:'Nom',matiere:'Matière'},R.tri,v=>{R.tri=v;saveR();shelf()});$('tri').hidden=hubL.length<2;const q=$('find').value.trim().toLowerCase(),l=hubL.filter(b=>b.name.toLowerCase().includes(q));
+function rows(){chercheDans($('find').value.trim());$('tri').replaceChildren();chipset($('tri'),{recent:'Récents',nom:'Nom',matiere:'Matière'},R.tri,v=>{R.tri=v;saveR();shelf()});$('tri').hidden=!hubL.length;if(window.SITE){const c=el('<button class="chip">Mes cartes</button>');c.onclick=mesCartes;$('tri').append(c)}const q=$('find').value.trim().toLowerCase(),l=hubL.filter(b=>b.name.toLowerCase().includes(q));
   $('rows').replaceChildren(...l.map(b=>{const p=pal(b),n=el(`<div class="mat"><button class="orb" style="--o:${p[1]};--o2:${p[2]};--o3:${p[0]}"></button><button><b></b><span></span></button><button class="ic pin" aria-label="Épingler" aria-pressed="${!!b.pin}"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200-5.600 3.200 1.300-6.200L3 9.500l6.300-.7z"/></svg></button><button class="ic" aria-label="Personnaliser"><svg class="i"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button></div>`);const[o,t,s,m]=n.children;s.onclick=()=>{b.pin=!b.pin;const u=b.u;putBook(b);shelf()};o.setAttribute('aria-label','Ouvrir '+b.name);t.querySelector('b').textContent=b.name;t.querySelector('span').textContent=infos(b);o.onclick=t.onclick=()=>enter(b);m.onclick=()=>edit(b);return n}));
   if(!l.length&&!q)$('rows').append(el(`<p style="padding:30px 0;color:var(--mut)">${hubL.length?'Aucun cahier avec ce nom.':'Pas encore de cahier. Touche Nouveau pour commencer.'}</p>`))}
 function teinte(){const[d,c,e]=S.couleurs(),st=root.style;root.classList.remove('anim');const x=c[0]*.3+c[1]*.59+c[2]*.11;if(R.acc){setAcc(R.acc,false)}else{st.setProperty('--c',S.css(c));st.setProperty('--c2',S.css(e));st.setProperty('--e',x<.38?'#ffffff':'#0a0a12');st.setProperty('--d',S.clair?S.css(c.map(v=>v+(.96-v)*.8)):S.noir?'#000000':S.css(d))}}
@@ -362,9 +363,10 @@ function rappel(){if(!window.SITE)return;if(!R.sauv){R.sauv=Date.now();keep()}$(
 $('rappel').onclick=()=>dl?sauver():reglages();
 /* Sauvegarde complète dans un fichier, à garder dans Fichiers ou iCloud, ou à rouvrir sur un autre appareil */
 async function sauver(){commitText();if(dirty)await store();toast('Préparation…');const o={app:'mes-cahiers',v:1,books:actifs(),pages:{}},im=[],vus=new Set(),b64=async(id,g)=>JSON.stringify(id)+':'+JSON.stringify(await new Promise(k=>{const l=new FileReader();l.onload=()=>k(l.result);l.readAsDataURL(g)}));let manque=0;for(const b of o.books)for(const p of b.pages){const r=await getPage(p.id);if(r)o.pages[p.id]={u:r.u,d:chunks(r.items)};else manque++;if(p.bg){const g=await getImg(p.id);if(g)im.push(await b64(p.id,g))}const tx=await lget('txt:'+p.id);if(tx)(o.txt??={})[p.id]=tx;for(const i of r?.items||[])if(i.t==='i'&&!vus.has(i.id)){vus.add(i.id);const g=await getImg(i.id);if(g)im.push(await b64(i.id,g))}}
+  o.cartes=await lesCartes();
   const d=new Date(),n=`Mes cahiers ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;try{await dl.save({filename:n,data:new Blob([JSON.stringify(o).slice(0,-1),',"img":{',im.flatMap((x,i)=>i?[',',x]:[x]).join(''),'}}'],{type:'application/json'})});R.sauv=Date.now();saveR();rappel();if(dlg.open)dlg.close();toast(manque&&cloudErr?'Sauvegardé, mais des pages en ligne manquent':'Sauvegarde faite')}catch(e){toast(e?.code==='declined'?'Sauvegarde annulée':'La sauvegarde n’a pas marché')}}
 async function restaurer(f){let n=0;try{const o=JSON.parse(await f.text());if(o.app!=='mes-cahiers'||!Array.isArray(o.books))throw 0;
-    for(const[k,v]of Object.entries(o.img||{}))if(/^[\w]+$/.test(k)&&/^data:image\//.test(v)&&!await getImg(k))await putImg(k,await(await fetch(v)).blob());for(const[k,v]of Object.entries(o.txt||{}))if(typeof v==='string')await lset('txt:'+k,v);
+    for(const[k,v]of Object.entries(o.img||{}))if(/^[\w]+$/.test(k)&&/^data:image\//.test(v)&&!await getImg(k))await putImg(k,await(await fetch(v)).blob());for(const[k,v]of Object.entries(o.txt||{}))if(typeof v==='string')await lset('txt:'+k,v);for(const k of o.cartes||[])if(/^\w+$/.test(k?.id)&&/^\w+$/.test(k.ch)&&!await lget('carte:'+k.id))await gardeCarte(k);
     for(const b of o.books){if(!b.id||!Array.isArray(b.pages)||!b.pages.length)continue;const l=books.get(b.id);for(const p of b.pages){if(p.bg&&/^data:image\//.test(o.img?.[p.id]||'')&&!await getImg(p.id))await putImg(p.id,await(await fetch(o.img[p.id])).blob());const r=o.pages[p.id];if(!r)continue;const a=await getPage(p.id);if(a&&a.u>=r.u&&!l?.del)continue;await lset('pg:'+p.id,{items:r.d.flatMap(x=>JSON.parse(x)).map(dec),u:r.u,dirty:true});pushPage(p.id)}
       if(!l||l.del||b.u>l.u){const c={...b,sent:0};if(l?.del)c.u=Date.now();putBook(c,false);pushBook(c)}n++}
     dlg.close();if(book){toast('Restauré');openPage(Math.min(pi,book.pages.length-1))}else{shelf();voir(vue);toast(n+(n>1?' cahiers restaurés':' cahier restauré'))}}catch(e){toast(e?.code==='place'?'Plus assez de place sur cet appareil':'Ce fichier n’est pas une sauvegarde de Mes cahiers')}}
@@ -388,9 +390,9 @@ let z=1,ox=0,oy=0,W=0,H=0,act=null,sel=[],clip=null;
 const stage=$('stage'),base=$('base'),live=$('live'),B=base.getContext('2d'),V=live.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
 const meta=()=>book.pages[pi];
 function enter(b,n=0){book=b;$('lib').hidden=true;$('ed').hidden=false;voir(vue);setAcc(b.color);size();openPage(Math.min(b.at??n,b.pages.length-1))}
-async function leave(){finDictee();commitText();await flush();unwatch?.();unwatch=null;book=pid=null;$('ed').hidden=true;$('lib').hidden=false;shelf();voir(vue)}
-async function openPage(i){commitText();if(pid)await flush();pi=i;const id=pid=meta().id;book.at=i;items=[];past=[];future=[];pick([]);PH=meta().h||PH0;dark=isDark(meta().t,book.color);options();fit();head2();hist();redraw();
-  const r=await getPage(id);await fond(meta());await images(r?.items);if(id!==pid)return;if(r&&!dirty)items=r.items;say(okTxt());redraw();watch();if(!cours.hidden)entete()}
+async function leave(){revi.on=false;suite=null;finDictee();commitText();await flush();unwatch?.();unwatch=null;book=pid=null;$('ed').hidden=true;$('lib').hidden=false;shelf();voir(vue)}
+async function openPage(i){commitText();if(pid)await flush();pi=i;const id=pid=meta().id;book.at=i;items=[];past=[];future=[];pick([]);PH=meta().h||PH0;dark=isDark(meta().t,book.color);revi.vus.clear();options();fit();head2();hist();redraw();
+  const r=await getPage(id);await fond(meta());await images(r?.items);if(id!==pid)return;if(r&&!dirty)items=r.items;if(revi.on)options();say(okTxt());redraw();watch();if(!cours.hidden)entete()}
 function head2(){$('title').textContent=book.name;$('title').title=meta().nom||meta().ct||'';if(meta().nom||meta().ct)$('title').textContent=book.name+' · '+(meta().nom||meta().ct);$('num').textContent=`${pi+1} / ${book.pages.length}`;$('prev').disabled=!pi}
 function hist(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
 function grandir(n){if(meta().bg)return;const b=n.length?bb(n[n.length-1])[3]:0;if(b>PH-420&&PH<5200){PH=meta().h=Math.min(5200,Math.round(Math.max(PH,b)+900));requestAnimationFrame(()=>redraw())}}
@@ -422,10 +424,11 @@ function over(){clr();const a=act;
   if(a?.m==='gomme'){V.beginPath();V.arc(a.x,a.y,T.gomme.w/2,0,7);V.fillStyle='#ffffff99';V.fill();V.lineWidth=2/z;V.strokeStyle='#33248a';V.stroke()}
   let s=sel;if(a?.tmp){s=a.tmp;s.forEach(i=>draw(V,i))}
   if(s.length){const b=union(s),p=8/z;V.setLineDash([7/z,5/z]);V.lineWidth=2/z;V.strokeStyle=ACC;V.strokeRect(b[0]-p,b[1]-p,b[2]-b[0]+2*p,b[3]-b[1]+2*p);V.setLineDash([]);V.beginPath();V.arc(b[2]+p,b[3]+p,11/z,0,7);V.fillStyle=ACC;V.fill();V.lineWidth=3/z;V.strokeStyle='#fff';V.stroke();
-    const n=$('sel');n.hidden=!!a;n.style.left=Math.max(160,Math.min(W-160,ox+(b[0]+b[2])/2*z))+'px';const t=oy+b[1]*z-62;n.style.top=Math.max(6,t<6?Math.min(H-54,oy+b[3]*z+26):t)+'px'}else $('sel').hidden=true}
+    placeSel(b)}else if(zone&&!a){const b=zone;V.setLineDash([7/z,5/z]);V.lineWidth=2/z;V.strokeStyle=ACC;V.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);V.setLineDash([]);placeSel(b,true)}else $('sel').hidden=true}
+function placeSel(b,zn){const n=$('sel');n.classList.toggle('zone',!!zn);n.hidden=!!act;const l=n.offsetWidth/2+6;n.style.left=Math.max(Math.min(l,W/2),Math.min(W-l,ox+(b[0]+b[2])/2*z))+'px';const t=oy+b[1]*z-62;n.style.top=Math.max(6,t<6?Math.min(H-54,oy+b[3]*z+26):t)+'px'}
 let raf=0;const tick=f=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;(f||over)()})};
-function pick(a){sel=a}
-$('sel').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const s=new Set(sel);
+function pick(a){sel=a;zone=null;boucle=null}
+$('sel').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='carte')return carte();if(a==='cache')return cacher();const s=new Set(sel);
   if(a==='copy'){clip=sel;toast('Copié. Colle avec le lasso, sur n’importe quelle page');options();return}
   if(a==='del'){setItems(items.filter(i=>!s.has(i)));pick([])}
   if(a==='dup')paste(sel);
@@ -469,17 +472,20 @@ const at=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.cli
 for(const n of['touchstart','touchmove'])stage.addEventListener(n,e=>{if(!e.target.closest('#ta,#sel,#regle button'))e.preventDefault()},{passive:false});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.onpointerdown=e=>{if(e.target.closest('#sel,#ta,#regle button'))return;e.preventDefault();const p=at(e);
+  if(revi.on&&toucheCache(...pg(p)))return;
   if(e.pointerType==='pen'&&!penSeen){penSeen=true;finger=false;keep();options();toast('Pencil détecté : le doigt sert à déplacer la page')}
-  if(e.pointerType==='touch'){if(act?.pen)return;pts.set(e.pointerId,p);if(pts.size===2){cancel();startGest();return}if(pts.size>2)return;if(!finger&&!(tool==='lasso'&&sel.length&&onSel(pg(p)))&&tool!=='texte'){startGest();return}}
+  if(e.pointerType==='touch'){if(act?.pen)return;pts.set(e.pointerId,p);if(pts.size===2){cancel();startGest();return}if(pts.size>2)return;if((revi.on||!finger)&&!(tool==='lasso'&&sel.length&&onSel(pg(p)))&&tool!=='texte'){startGest();return}}
   else if(e.pointerType==='pen'){pts.clear();endGest()}
   if(act)return;if(e.button>1)return;try{stage.setPointerCapture(e.pointerId)}catch{}
   if(ta){commitText();return}
+  if(revi.on)return;
   begin(e,p)};
 function onSel([x,y]){const b=union(sel),p=16/z;return Math.hypot(x-b[2]-8/z,y-b[3]-8/z)<26/z?'scale':x>b[0]-p&&x<b[2]+p&&y>b[1]-p&&y<b[3]+p?'move':null}
 function begin(e,p){const[x,y]=pg(p),t=T[tool];act={id:e.pointerId,m:tool,pen:e.pointerType==='pen',x,y,x0:x,y0:y,s0:p,t:e.timeStamp};
   if(tool==='lasso'){const h=sel.length&&onSel([x,y]);if(h){act.m=h;act.box=union(sel);act.tmp=sel;redraw(sel);return}pick([]);act.loop=[[x,y]];over()}
   else if(tool==='gomme'){act.before=items;if(erase(x,y))redraw();else over()}
   else if(tool==='texte'){}
+  else if(tool==='cache'){act.ca=1;act.lg=ligneSous(x,y);act.it={t:'m',i:uid(),x,y,X:x,Y:y};etendCache(x,y);over()}
   else if(tool==='forme'){act.it={t:'f',i:uid(),k:t.k,x,y,X:x,Y:y,c:t.c,w:t.w,f:t.fill?1:0,d:t.dash?1:0};over()}
   else{act.pr=act.pen?e.pressure:.45;act.it={t:'s',i:uid(),k:tool,c:t.c,w:t.w,p:[x,y,act.pr]};if(t.ang!=null)act.it.g=t.ang;act.rg=bord(x,y,t.w);if(!act.rg&&tool==='fluo'&&R.droit){act.dr=1;act.lg=ligneSous(x,y)}over()}}
 stage.onpointermove=e=>{const p=at(e);if(e.pointerType==='touch'&&pts.has(e.pointerId)){pts.set(e.pointerId,p);if(gest){moveGest();return}}
@@ -489,14 +495,15 @@ stage.onpointermove=e=>{const p=at(e);if(e.pointerType==='touch'&&pts.has(e.poin
       if(!a.hp||Math.hypot(p[0]-a.hp[0],p[1]-a.hp[1])>5){a.hp=p;clearTimeout(hold);hold=setTimeout(()=>{if(act!==a||a.m==='fluo'&&0)return;const n=tidy(a.it);if(n){a.it=n;a.fixed=true;over()}},600)}}
     tick();return}
   const[x,y]=pg(p);
+  if(act.ca){etendCache(x,y);tick();return}
   if(act.it){let X=x,Y=y;const o=act.it,dx=x-o.x,dy=y-o.y;if(/ligne|fleche/.test(o.k)){const l=Math.hypot(dx,dy),a=Math.atan2(dy,dx),s=Math.round(a/(Math.PI/4))*Math.PI/4;if(Math.abs(a-s)<.05){X=o.x+l*Math.cos(s);Y=o.y+l*Math.sin(s)}}else if(e.shiftKey||Math.abs(Math.abs(dx)-Math.abs(dy))<9/z){const m=Math.max(Math.abs(dx),Math.abs(dy));X=o.x+m*Math.sign(dx||1);Y=o.y+m*Math.sign(dy||1)}act.it={...o,X,Y};tick()}
   else if(act.loop){act.loop.push([x,y]);tick()}
   else if(act.m==='gomme'){const n=Math.ceil(Math.hypot(x-act.x,y-act.y)/(T.gomme.w/3))||1,a=act.x,b=act.y;let c=false;for(let i=1;i<=n;i++)c=erase(a+(x-a)*i/n,b+(y-b)*i/n)||c;act.x=x;act.y=y;if(c)act.re=true;tick(()=>{if(act?.re){act.re=false;redraw()}else over()})}
   else if(act.tmp){const b=act.box;if(act.m==='move')act.tmp=sel.map(i=>move(i,0,0,1,1,x-act.x0,y-act.y0));else{const w=b[2]-b[0]||1,h=b[3]-b[1]||1;let sx=Math.max(.05,(x-b[0])/w),sy=Math.max(.05,(y-b[1])/h);if(!(sel.length===1&&sel[0].t==='f'))sx=sy=Math.max(.08,(sx*w*w+sy*h*h)/(w*w+h*h));act.tmp=sel.map(i=>move(i,b[0],b[1],sx,sy,0,0))}tick()}};
 stage.onpointerup=e=>{if(e.pointerType==='touch'){pts.delete(e.pointerId);if(gest){if(pts.size)startGest(1);else endGest(1);return}}if(!act||e.pointerId!==act.id)return;clearTimeout(hold);const a=act;act=null;if(a.rg)placeRegle();
   if(a.m==='texte'){const h=[...items].reverse().find(i=>i.t==='t'&&hit(i,a.x,a.y,4));openText(a.x,a.y,h);return}
-  if(a.it){if(a.it.t==='f'&&Math.hypot(a.it.X-a.it.x,a.it.Y-a.it.y)<6/z){over();return}const p=a.it.p;if(p&&!a.fixed&&!a.rg&&!a.dr&&p.length>3){const[x,y]=pg(at(e));p.push(x,y,a.pr)}boxes.delete(a.it);setItems([...items,a.it]);if(dark&&a.it.k==='fluo'){redraw();return}B.save();view(B);B.beginPath();B.rect(0,0,PW,PH);B.clip();draw(B,a.it);B.restore();over()}
-  else if(a.loop){let s=a.loop.length>6?caught(a.loop):[];if(!s.length&&Math.hypot(a.loop.at(-1)[0]-a.x0,a.loop.at(-1)[1]-a.y0)<12/z){const h=[...items].reverse().find(i=>hit(i,a.x0,a.y0,10/z));if(h)s=[h]}pick(s);over()}
+  if(a.it){if((a.it.t==='f'||a.it.t==='m')&&Math.hypot(a.it.X-a.it.x,a.it.Y-a.it.y)<6/z){over();return}const p=a.it.p;if(p&&!a.fixed&&!a.rg&&!a.dr&&p.length>3){const[x,y]=pg(at(e));p.push(x,y,a.pr)}boxes.delete(a.it);setItems([...items,a.it]);if(dark&&a.it.k==='fluo'){redraw();return}B.save();view(B);B.beginPath();B.rect(0,0,PW,PH);B.clip();draw(B,a.it);B.restore();over()}
+  else if(a.loop){let s=a.loop.length>6?caught(a.loop):[];if(!s.length&&Math.hypot(a.loop.at(-1)[0]-a.x0,a.loop.at(-1)[1]-a.y0)<12/z){const h=[...items].reverse().find(i=>hit(i,a.x0,a.y0,10/z));if(h)s=[h]}pick(s);if(a.loop.length>6&&meta().bg){const u=a.loop.map(p=>p[0]),v=a.loop.map(p=>p[1]),b=[Math.max(0,Math.min(...u)),Math.max(0,Math.min(...v)),Math.min(PW,Math.max(...u)),Math.min(PH,Math.max(...v))];if(b[2]-b[0]>20/z&&b[3]-b[1]>14/z){boucle=b;if(!s.length)zone=b}}over()}
   else if(a.m==='gomme'){if(a.ch){const n=items;items=a.before;setItems(n)}redraw()}
   else if(a.tmp){if(a.tmp!==sel){const m=new Map(sel.map((i,n)=>[i,a.tmp[n]]));setItems(items.map(i=>m.get(i)||i));pick(a.tmp)}redraw()}};
 function cancel(){clearTimeout(hold);if(!act)return;const a=act;act=null;if(a.before){items=a.before}redraw()}
@@ -510,7 +517,7 @@ let wt;stage.addEventListener('wheel',e=>{e.preventDefault();if(act)return;const
 addEventListener('keydown',e=>{if(!book||dlg.open||e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.metaKey||e.ctrlKey)&&k==='c'&&sel.length)clip=sel;else if((e.metaKey||e.ctrlKey)&&k==='v'&&clip){setTool('lasso');paste(clip)}else if((k==='delete'||k==='backspace')&&sel.length)$('sel').querySelector('[data-a=del]').click()});
 
 /* Sur papier sombre, le surligneur passe sous l'encre */
-const dessous=l=>dark&&l.some(i=>i.k==='fluo')?[...l.filter(i=>i.k==='fluo'),...l.filter(i=>i.k!=='fluo')]:l;
+const dessous=l=>{const f=dark&&l.some(i=>i.k==='fluo'),m=l.some(i=>i.t==='m');if(!f&&!m)return l;const r=i=>i.t==='m'?2:f&&i.k==='fluo'?0:1;return[...l].sort((a,b)=>r(a)-r(b))};
 /* ---------- Règle ---------- */
 const LR=20*10*MM,rg={on:false,x:PW/2,y:700,a:0},regle=$('regle'),demiR=()=>42/z;
 {let s='';for(let i=0;i<=200;i++){const x=(i*MM).toFixed(2),h=i%10?i%5?11:17:24;s+=`M${x} 0v${h}`;}
@@ -531,7 +538,7 @@ const droite=(a,b,p)=>{const n=Math.max(2,Math.min(160,Math.ceil(Math.hypot(b[0]
 /* ---------- Surligneur droit : cherche la ligne d'écriture sous le stylet (PDF, texte ou écriture à la main) ---------- */
 const loupe=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 function ligneSous(x,y){const w=340,h=130,x0=Math.max(0,x-80),y0=y-h,c=loupe,m=meta();c.canvas.width=w;c.canvas.height=h;c.save();c.scale(.5,.5);c.translate(-x0,-y0);c.fillStyle=surf(m.t,book.color);c.fillRect(x0,y0,w*2,h*2);dessineFond(c,m);
-  for(const it of items){if(it.k==='fluo'||it.t==='i')continue;const b=bb(it);if(b[2]<x0||b[0]>x0+w*2||b[3]<y0||b[1]>y0+h*2)continue;draw(c,it)}c.restore();
+  for(const it of items){if(it.k==='fluo'||it.t==='i'||it.t==='m')continue;const b=bb(it);if(b[2]<x0||b[0]>x0+w*2||b[3]<y0||b[1]>y0+h*2)continue;draw(c,it)}c.restore();
   const D=c.getImageData(0,0,w,h).data,L=new Uint8Array(w*h),hist=new Array(17).fill(0);for(let i=0;i<L.length;i++){L[i]=(D[i*4]*3+D[i*4+1]*6+D[i*4+2])/10;hist[L[i]>>4]++}const f=hist.indexOf(Math.max(...hist))*16+8,n=[];for(let r=0;r<h;r++){let k=0;for(let i=0;i<w;i++)if(Math.abs(L[r*w+i]-f)>62)k++;n.push(k)}
   const s=[...n].sort((a,b)=>a-b)[h/10|0]+2,z=[];let d=-1,last=-9;for(let r=0;r<=h;r++){if(r<h&&n[r]>s){if(d<0)d=r;last=r}else if(d>=0&&(r-last>2||r===h)){z.push([d,last]);d=-1}}
   const mil=h/2,q=z.filter(([a,b])=>b-a>4&&b-a<62&&a>0&&b<h-1).map(([a,b])=>[a,b,mil<a?a-mil:mil>b?mil-b:0]).sort((a,b)=>a[2]-b[2])[0];return q&&q[2]<=12?{y:y0+(q[0]+q[1]+1),h:(q[1]-q[0]+1)*2}:null}
@@ -587,22 +594,65 @@ async function chercheDans(q){const n=++quete,o=$('trouve');if(q.length<2)return
   for(const b of actifs())for(let i=0;i<b.pages.length&&l.length<40;i++){const p=b.pages[i],r=await getPage(p.id),t=[p.nom,p.ct,...(r?.items||[]).filter(x=>x.t==='t').map(x=>x.v),await lget('txt:'+p.id)].filter(Boolean).join(' ').replace(/\s+/g,' '),k=plat(t).indexOf(f);if(n!==quete)return;if(k>=0)l.push([b,i,(k>30?'…':'')+t.slice(Math.max(0,k-30),k+70)])}
   o.replaceChildren(...(l.length?[el('<h3>Dans tes pages</h3>'),...l.map(([b,i,t])=>{const e=el('<button class="hitp"><b></b><span></span></button>');e.querySelector('b').textContent=b.name+', page '+(i+1);e.querySelector('span').textContent=t;e.onclick=()=>{b.at=i;enter(b)};return e})]:$('rows').children.length?[]:[el('<p style="padding:26px 0;color:var(--mut)">Rien trouvé dans tes cahiers.</p>')]))}
 
+/* ---------- Mode cache : des caches posés sur les mots ou les schémas, à toucher pour vérifier ---------- */
+const revi={on:false,vus:new Set()};let zone=null,boucle=null;
+const caches=()=>items.filter(i=>i.t==='m');
+function dessineCache(c,it){const b=ACC,l=lines({k:'rond',x:it.x,y:it.y,X:it.X,Y:it.Y,w:2})[0];c.beginPath();l.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.lineWidth=2.5;c.strokeStyle=c.fillStyle=b;
+  if(revi.on&&!revi.vus.has(it.i)){c.fill();const h=Math.min(Math.abs(it.Y-it.y)*.62,60);if(Math.abs(it.X-it.x)>h){c.fillStyle=lum(b)<.38?'#fff':'#0a0a12';c.font=`700 ${h}px Figtree,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('?',(it.x+it.X)/2,(it.y+it.Y)/2)}}
+  else{if(!revi.on){c.globalAlpha=.4;c.fill();c.globalAlpha=1}else c.setLineDash([7,6]);c.stroke()}}
+/* Le cache prend la hauteur de la ligne de texte sous le stylet */
+function etendCache(x,y){const a=act,l=a.lg,dy=y-a.y0;let Y=a.y0,Y2=y;if(l&&Math.abs(dy)<l.h*1.3){Y=l.y-l.h/2-6;Y2=l.y+l.h/2+6}act.it={...a.it,x:Math.min(a.x0,x),X:Math.max(a.x0,x),y:Math.min(Y,Y2),Y:Math.max(Y,Y2)}}
+function reviser(on){if(on&&!caches().length)return toast('Pose d’abord des caches sur cette page');commitText();pick([]);revi.on=on;revi.vus.clear();options();redraw();if(on)toast('Touche un cache pour voir la réponse')}
+function toucheCache(x,y){const m=caches().reverse().find(i=>x>=i.x-6&&x<=i.X+6&&y>=i.y-6&&y<=i.Y+6);if(!m)return false;revi.vus.has(m.i)?revi.vus.delete(m.i):revi.vus.add(m.i);options();redraw();return true}
+function optsRevision(){const n=caches().length,v=caches().filter(i=>revi.vus.has(i.i)).length;$('opts').replaceChildren(el('<b>Révision</b>'),el(`<span style="padding:0 10px;font-variant-numeric:tabular-nums">${v} sur ${n} dévoilés</span>`),chip('Tout cacher',null,()=>{revi.vus.clear();options();redraw()}),chip('Tout montrer',null,()=>{caches().forEach(i=>revi.vus.add(i.i));options();redraw()}),chip('Terminer',null,()=>reviser(false)))}
+function cacher(){const b=sel.length?union(sel):zone;if(!b)return;const p=sel.length?6:0,it={t:'m',i:uid(),x:b[0]-p,y:b[1]-p,X:b[2]+p,Y:b[3]+p};pick([]);setItems([...items,it]);redraw();toast('Caché. Lance la révision avec l’outil Cache')}
+
+/* ---------- Flashcards depuis les notes, révisées dans Partiels L1 ---------- */
+const lesCartes=async()=>(await Promise.all((await lget('cartes')||[]).map(i=>lget('carte:'+i)))).filter(Boolean);
+const previens=()=>{try{cadre.contentWindow?.postMessage({cartes:1},location.origin)}catch{}};
+async function gardeCarte(k){await lset('carte:'+k.id,k);await lset('cartes',[...new Set([...(await lget('cartes')||[]),k.id])]);previens()}
+async function jeteCarte(id){await lset('cartes',(await lget('cartes')||[]).filter(i=>i!==id));await ldel('carte:'+id);previens()}
+/* Image d'un morceau de page : avec le PDF s'il y en a un, sinon l'encre seule sur fond transparent */
+function decoupe(b,its){const m=meta(),p=12,x=Math.max(0,b[0]-p),y=Math.max(0,b[1]-p),w=Math.min(PW,b[2]+p)-x,h=b[3]+p-y,s=Math.min(2,900/w,900/h),c=document.createElement('canvas'),k=c.getContext('2d'),d=dark;c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));k.scale(s,s);k.translate(-x,-y);
+  if(m.bg){k.fillStyle=surf(m.t,book.color);k.fillRect(x,y,w,h);dessineFond(k,m)}else dark=true;
+  dessous(its).filter(i=>i.t!=='m').forEach(i=>draw(k,i));dark=d;return c.toDataURL(m.bg?'image/jpeg':'image/png',.86)}
+function face(){const l=sel.filter(i=>i.t!=='m'),m=meta();if(l.length&&l.every(i=>i.t==='t')&&!(m.bg&&boucle))return{txt:[...l].sort((a,b)=>a.y-b.y||a.x-b.x).map(i=>i.v.trim()).join('\n')};const b=m.bg?boucle||zone||union(l):l.length?union(l):zone;return b?{img:decoupe(b,m.bg?items:l)}:null}
+const voirFace=(n,f)=>{n.replaceChildren();if(!f)return;if(f.img){const i=new Image();i.src=f.img;i.alt='Extrait de ta page';n.append(i)}else n.textContent=f.txt};
+function carte(){const f=face();if(!f)return;let q={txt:''},r=f;if(suite){q=f;r=suite;suite=null}
+  if(r.txt&&!q.img&&!q.txt){const m=r.txt.match(/^([^:=\n]{2,80}?)\s*[:=]\s*([\s\S]+)$/);if(m){q={txt:m[1].trim()};r={txt:m[2].trim()}}}
+  const m=meta(),ch0=m.ch||'',mats=Object.keys(CHAPITRES);let mt=mats.find(k=>CHAPITRES[k].some(c=>c[0]===ch0))||(CHAPITRES[book.mat]?book.mat:'')||R.carteM||'';let ch=ch0||(R.carteC?.[mt])||'';
+  const d=el(`<div><h2>Nouvelle carte</h2><h3>Question</h3><div class="face" id="cq"></div><div class="row"><input type="text" id="cqt" maxlength="300" placeholder="Écris la question" aria-label="Question"><button class="chip" id="cal">Prendre la question sur la page</button></div><h3>Réponse</h3><div class="face" id="cr"></div><input type="text" id="crt" maxlength="600" placeholder="Écris la réponse" aria-label="Réponse"><h3>Ranger dans Partiels L1</h3><div class="row"><select id="cm" aria-label="Matière"></select><select id="cc" aria-label="Chapitre"></select></div><p id="cerr" style="color:var(--ko);min-height:24px;margin-top:8px"></p><div class="row foot" style="margin-top:6px"><button class="b" id="cinv" style="margin-right:auto">Échanger</button><button class="b" id="cno">Annuler</button><button class="b c" id="cok">Créer la carte</button></div></div>`),g=i=>d.querySelector('#'+i);
+  const maj=()=>{for(const[f,a,b]of[[q,'cq','cqt'],[r,'cr','crt']]){voirFace(g(a),f.img?f:null);g(a).hidden=!f.img;g(b).hidden=!!f.img;g(b).value=f.txt||''}};
+  const chs=()=>{g('cc').replaceChildren(...(CHAPITRES[mt]||[]).map(([i,t])=>new Option(t,i)));if(![...g('cc').options].some(o=>o.value===ch))ch=g('cc').options[0]?.value||'';g('cc').value=ch;g('cc').hidden=!mt};
+  g('cm').append(new Option('Choisis une matière',''),...mats.map(k=>new Option(MATN[k]||k,k)));g('cm').value=mt;chs();g('cm').onchange=()=>{mt=g('cm').value;ch=R.carteC?.[mt]||'';chs()};g('cc').onchange=()=>ch=g('cc').value;
+  g('cqt').oninput=()=>q={txt:g('cqt').value};g('crt').oninput=()=>r={txt:g('crt').value};g('cinv').onclick=()=>{[q,r]=[r,q];maj()};g('cno').onclick=()=>dlg.close();
+  g('cal').onclick=()=>{suite=r;dlg.close();pick([]);redraw();setTool('lasso');toast('Entoure la question, puis touche Carte')};
+  g('cok').onclick=async()=>{const vide=f=>!f.img&&!(f.txt||'').trim();g('cerr').textContent=vide(q)?'Il manque la question.':vide(r)?'Il manque la réponse.':!ch?'Choisis une matière et un chapitre.':'';if(g('cerr').textContent)return;R.carteM=mt;(R.carteC??={})[mt]=ch;saveR();await gardeCarte({id:uid(),mat:mt,ch,q,r,p:pid,u:Date.now()});dlg.close();pick([]);redraw();toast('Carte ajoutée à tes révisions')};
+  maj();show(d);if(!q.img&&!q.txt)g('cqt').focus()}
+/* Quand la question est prise sur la page, la réponse déjà choisie attend dans « suite » */
+let suite=null;
+async function mesCartes(){const l=(await lesCartes()).sort((a,b)=>b.u-a.u),d=el('<div><h2>Mes cartes</h2><p style="margin-bottom:12px"></p><div class="lc"></div><div class="row foot"><button class="b">Fermer</button><button class="b c">Réviser</button></div></div>'),[f,v]=d.querySelectorAll('.foot button');d.querySelector('p').textContent=l.length?'Elles sont mélangées à celles de Partiels L1 et reviennent au bon moment.':'Entoure une définition ou un schéma avec le lasso, puis touche Carte.';f.onclick=()=>dlg.close();v.disabled=!l.length;v.onclick=()=>{dlg.close();ouvrirCours('cartes',true)};
+  d.querySelector('.lc').append(...l.map(k=>{const n=el('<div class="uc"><div class="face"></div><div class="face"></div><span></span><button class="ic" aria-label="Supprimer la carte"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'),[a,b,t,x]=n.children;voirFace(a,k.q);voirFace(b,k.r);t.textContent=(CHAPITRES[k.mat]||[]).find(c=>c[0]===k.ch)?.[1]||'';x.onclick=()=>ask('Supprimer cette carte ?','Elle disparaîtra aussi de Partiels L1.','Supprimer',async()=>{await jeteCarte(k.id);mesCartes()});return n}));show(d)}
+
 /* ---------- Barre d'outils ---------- */
 const ICO={plume:'<path d="M12 3l5 9-3 6h-4l-3-6zM12 3v8M9 21h6"/>',bille:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',feutre:'<path d="M8 21v-8l2-3h4l2 3v8M10 10V5l4-2v7"/>',pinceau:'<path d="M20 3l-7 8M13 11c-6-2-5 5-9 8 5 3 12 0 11-6z"/>',crayon:'<path d="M4 20l2-6L17 3l4 4L10 18zM14 6l4 4"/>',fluo:'<path d="M9 11l7-8 5 5-8 7zM9 11l4 4-2 3H5zM3 22h12"/>',gomme:'<path d="M3 15L13 4l8 7-9 9H8zM8 10l7 7"/>',lasso:'<path d="M7 16c-6-3-5-12 5-12s13 9 4 12c-5 1-9-1-9 1s3 2 2 4" stroke-dasharray="3 3.500"/>',texte:'<path d="M5 7V4h14v3M12 4v16M9 20h6"/>',forme:'<path d="M3 12h9v9H3zM17 3l5 8H12z"/><circle cx="18" cy="17" r="3.500"/>',schema:'<path d="M8 3h8v5H8zM2 16h8v5H2zM14 16h8v5h-8zM12 8v4M6 16v-4h12v4"/>'};
 ICO.dictee='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>';
-const PLAT='<path d="M8 2h8l-1.500 9h-5zM9.500 11v10h5V11M12 2v5"/>';Object.assign(ICO,{gel:ICO.bille,fin:ICO.bille,italique:PLAT,gothique:PLAT,calame:PLAT,anglaise:ICO.plume,ronde:ICO.plume,encre:ICO.pinceau,couleur:ICO.crayon,fusain:ICO.crayon,craie:ICO.crayon,aqua:'<path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11zM9 14a3 3 0 003 3"/>',neon:'<path d="M4 15c3-10 6-10 8-3s5 7 8-3M12 2v2M4 5l1.500 1.500M20 5l-1.500 1.500"/>',arc:'<path d="M3 18a9 9 0 0118 0M7 18a5 5 0 0110 0M11 18a1 1 0 012 0"/>',double:'<path d="M4 14c4-8 12 4 16-4M4 19c4-8 12 4 16-4"/>',tirets:'<path d="M3 17l4-3M10 12l4-3M17 7l4-3"/>',perles:'<path d="M5 17h.01M10 13h.01M15 9h.01M20 5h.01" stroke-width="4"/>',regle:'<path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',tous:'<path d="M12 5v14M5 12h14"/>'});
+const PLAT='<path d="M8 2h8l-1.500 9h-5zM9.500 11v10h5V11M12 2v5"/>';Object.assign(ICO,{gel:ICO.bille,fin:ICO.bille,italique:PLAT,gothique:PLAT,calame:PLAT,anglaise:ICO.plume,ronde:ICO.plume,encre:ICO.pinceau,couleur:ICO.crayon,fusain:ICO.crayon,craie:ICO.crayon,aqua:'<path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11zM9 14a3 3 0 003 3"/>',neon:'<path d="M4 15c3-10 6-10 8-3s5 7 8-3M12 2v2M4 5l1.500 1.500M20 5l-1.500 1.500"/>',arc:'<path d="M3 18a9 9 0 0118 0M7 18a5 5 0 0110 0M11 18a1 1 0 012 0"/>',double:'<path d="M4 14c4-8 12 4 16-4M4 19c4-8 12 4 16-4"/>',tirets:'<path d="M3 17l4-3M10 12l4-3M17 7l4-3"/>',perles:'<path d="M5 17h.01M10 13h.01M15 9h.01M20 5h.01" stroke-width="4"/>',regle:'<path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',cache:'<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 20L20 4"/>',tous:'<path d="M12 5v14M5 12h14"/>'});
 const pens=$('pens'),swc=c=>c==='ink'?(dark?'#f4f2ff':'#1c1830'):okHex(c)?c:'#888888';
-pens.append(...['plume','bille','feutre','pinceau','crayon',...PLUS,'fluo','tous','gomme','regle','lasso','texte','forme','schema','dictee'].filter(k=>T[k]||k==='tous').map(k=>el(`<button class="tl" data-v="${k}" aria-label="${T[k]?.n||'Tous les stylos'}" title="${T[k]?.n||'Tous les stylos'}"><svg class="i" viewBox="0 0 24 24">${ICO[k]}</svg>${T[k]?.c?'<i></i>':''}</button>`)));
+pens.append(...['plume','bille','feutre','pinceau','crayon',...PLUS,'fluo','tous','gomme','regle','lasso','cache','texte','forme','schema','dictee'].filter(k=>T[k]||k==='tous').map(k=>el(`<button class="tl" data-v="${k}" aria-label="${T[k]?.n||'Tous les stylos'}" title="${T[k]?.n||'Tous les stylos'}"><svg class="i" viewBox="0 0 24 24">${ICO[k]}</svg>${T[k]?.c?'<i></i>':''}</button>`)));
 pens.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.dataset.v;if(k==='schema')return schemas();if(k==='dictee')return dicter();if(k==='tous')return tousStylos();if(k==='regle')return basculeRegle();if(k==='forme'&&tool==='forme')return shapes();setTool(k)};
 $('dock').addEventListener('mousedown',e=>{if(ta&&!e.target.closest('input'))e.preventDefault()});
-function setTool(k){if(ta)commitText();tool=k;if(T[k].c)lastInk=k;if(k!=='lasso')pick([]);keep();options();over()}
+function setTool(k){if(ta)commitText();if(revi.on){revi.on=false;redraw()}tool=k;if(k!=='lasso')suite=null;if(T[k].c)lastInk=k;if(k!=='lasso')pick([]);keep();options();over()}
 const chip=(t,on,f)=>{const b=el('<button class="chip"></button>');b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
 function options(){press(pens,tool);for(const b of pens.children){const v=b.dataset.v;b.hidden=v!==tool&&(PLUS.includes(v)?!R.plus.includes(v):R.hide.includes(v));b.querySelector('i')?.style.setProperty('--k',swc(T[v].c))}pens.querySelector('[data-v=regle]').setAttribute('aria-pressed',rg.on);
+  if(revi.on)return optsRevision();
   const o=$('opts'),t=T[tool],out=[el(`<b>${t.n}</b>`)],sc=o.scrollLeft;
   if(tool==='gomme')out.push(chip('Précise',exact,()=>{exact=true;keep();options()}),chip('Trait entier',!exact,()=>{exact=false;keep();options()}));
   if(tool==='gomme')out.push(chip('Surligneur seul',!!t.fs,()=>{t.fs=!t.fs;options()}),chip('Vider la page',null,()=>items.length&&ask('Vider la page ?','Tu pourras annuler avec la flèche.','Vider',()=>{setItems([]);pick([]);redraw()})));
   if(tool==='fluo')out.push(chip('Trait droit',!!R.droit,()=>{R.droit=!R.droit;saveR()}));
   if(tool==='forme')out.push(chip(SH[t.k]+' ▾',null,shapes),chip('Remplir',!!t.fill,()=>{t.fill=!t.fill;keep();options()}),chip('Pointillés',!!t.dash,()=>{t.dash=!t.dash;keep();options()}));
+  if(tool==='cache')out.push(el('<span style="padding:0 8px;font-size:15px">Passe sur un mot pour le cacher</span>'),chip('Réviser la page',null,()=>reviser(true)));
+  if(tool==='lasso'&&suite)out.push(el('<span style="padding:0 8px;font-size:15px">Entoure la question</span>'));
   if(tool==='lasso'&&clip)out.push(chip('Coller',null,()=>paste(clip)));
   const setC=c=>{t.c=c;if(ta){ta.o.c=c;placeText();ta.e.focus()}keep();options()};
   if(t.c||tool==='lasso'){const u=tool==='lasso'?T[lastInk]:t,list=tool==='fluo'?FLUO:R.inks,sw=tool==='lasso'?c=>{u.c=c;keep();options();if(sel.length)$('sel').querySelector('[data-a=color]').click()}:setC;
@@ -622,7 +672,7 @@ function poserSchema(n){dlg.close();const a=schema(n,T.forme.c),s=Math.min(1,W/z
 
 /* ---------- Pages, feuille, export ---------- */
 $('bPaper').onclick=()=>{if(meta().bg)return papierPdf();const m=meta(),on=()=>{dark=isDark(m.t,book.color);putBook(book);redraw();options()};const f=el('<div class="row foot"><button class="b">Appliquer à tout le cahier</button><button class="b c">OK</button></div>');f.children[0].onclick=()=>{for(const p of book.pages){p.p=m.p;p.t=m.t;p.g=m.g}book.p=m.p;book.t=m.t;book.g=m.g;on();dlg.close();toast('Papier appliqué à toutes les pages')};f.children[1].onclick=()=>dlg.close();show(el('<h2>Papier de cette page</h2>'),paperPick(m,()=>book.color,on),f)};
-function paint(c,m,its,s){const d=dark,o=PH;dark=isDark(m.t,book.color);PH=m.h||PH0;c.scale(s,s);c.beginPath();c.rect(0,0,PW,PH);c.clip();paper(c,m.p,m.t,book.color,m.g);dessineFond(c,m);dessous(its).forEach(i=>draw(c,i));dark=d;PH=o}
+function paint(c,m,its,s){const d=dark,o=PH;dark=isDark(m.t,book.color);PH=m.h||PH0;c.scale(s,s);c.beginPath();c.rect(0,0,PW,PH);c.clip();paper(c,m.p,m.t,book.color,m.g);dessineFond(c,m);dessous(its).forEach(i=>i.t!=='m'&&draw(c,i));dark=d;PH=o}
 let clair=false;const shot=(m,its,s)=>{const c=document.createElement('canvas'),h=m.h||PH0;if(clair)m={...m,t:'papier',inv:0};s=Math.min(s,Math.sqrt(15e6/(PW*h)));c.width=Math.round(PW*s);c.height=Math.round(h*s);paint(c.getContext('2d'),m,its,s);return c};
 const blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 let dl=null;
