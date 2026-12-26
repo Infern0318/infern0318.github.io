@@ -11,3 +11,5 @@ Le dossier `cahiers/` contient l'app de notes manuscrites. Elle est reliée à P
 À garder à chaque mise à jour de Partiels L1 : la balise `<script src="notes.js"></script>` après `app.js` dans `index.html`, et `notes.js` dans la liste `FICHIERS` de `sw.js`.
 
 Pour les cartes créées dans Mes cahiers, garder aussi dans `app.js` : `CARTES_NOTES` dans `cartesDe`, `sc.n` dans `lancer`, `n:d.n` dans l'action `session`, et `window.majCartes`.
+
+Pour les transferts entre appareils, garder aussi `importe` et son appel dans `pretes` (`app.js`).

@@ -217,7 +217,10 @@ let sct;addEventListener('scroll',()=>{clearTimeout(sct);sct=setTimeout(()=>{if(
 const quitte=()=>{figerEx();if(route()[0]=='c')st.y=Math.round(scrollY);st.hub=hub;local()};
 addEventListener('pagehide',quitte);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return quitte();const v=lsLire();if(v&&(v.maj||0)>ecrit){st=fusion(st,v);ecrit=st.maj;if(!occupe())rendre()}});
-const pretes=v=>{if(lu)return;if(v&&v.maj>majDebut){st=fusion(st,JSON.parse(v.j));const ids=new Set(PERSO.ch.map(c=>c.id));PERSO.ch.push(...JSON.parse(v.p).filter(c=>!ids.has(c.id)))}ecrit=Math.max(ecrit,st.maj||0);lu=true;revenir();if(!dlg.open)rendre();if(st.maj)local()};
+/* Progression reçue d'un autre appareil par Mes cahiers : fusionnée, jamais remplacée */
+const importe=()=>{let v;try{v=JSON.parse(localStorage.getItem('partiels-import')||'null');localStorage.removeItem('partiels-import')}catch{}if(!v?.j||typeof v.j!='object')return false;const ici={page:st.page,ses:st.ses};st={...fusion(st,{...vide(),...v.j}),...ici};const ids=new Set(PERSO.ch.map(c=>c.id));PERSO.ch.push(...(Array.isArray(v.p)?v.p:[]).filter(c=>/^[\w-]+$/.test(c?.id)&&Array.isArray(c.bl)&&!ids.has(c.id)));local();return true};
+addEventListener('message',e=>{if(e.origin==location.origin&&e.data?.importe&&lu&&importe()&&!occupe())rendre()});
+const pretes=v=>{if(lu)return;if(v&&v.maj>majDebut){st=fusion(st,JSON.parse(v.j));const ids=new Set(PERSO.ch.map(c=>c.id));PERSO.ch.push(...JSON.parse(v.p).filter(c=>!ids.has(c.id)))}ecrit=Math.max(ecrit,st.maj||0);lu=true;importe();revenir();if(!dlg.open)rendre();if(st.maj)local()};
 bd.then(d=>new Promise((o,k)=>{const q=d.transaction('s').objectStore('s').get('etat');q.onsuccess=()=>o(q.result);q.onerror=()=>k(q.error)})).then(v=>{bdLue=!lu;pretes(v)}).catch(()=>{sauve.bd=false;pretes()});
 setTimeout(pretes,1500);
 rendre();document.fonts?.load('700 40px Syne').then(()=>{if(/^[am]/.test(route()[0]))rendre()}).catch(()=>{});if(h?.ready)h.ready(start);
