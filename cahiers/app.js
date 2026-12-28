@@ -10,7 +10,7 @@ const lum=h=>{const[r,g,b]=hx(h);return(r*.3+g*.59+b*.11)/255},okHex=h=>/^#[0-9a
 const PAL0=Object.values(PAL).map(p=>[...p]),TEINTES=['#5f80ff','#48d9ff','#2ed3c1','#36d98a','#b9ee45','#ffc043','#ff7a3c','#ff5c4d','#ff4f97','#9c70ff','#d8c7a4','#a9a9bd'];
 /* [fond, couleur, éclat] : les palettes du site de révision, ou une palette calculée pour une couleur libre */
 const palette=h=>{if(!okHex(h))h=TEINTES[0];const p=PAL0.find(p=>p[1]===h);if(p)return p;if(lum(h)<.3)h=mixc(h,'#ffffff',.4);return[mixc(h,'#000000',.86),h,mixc(h,'#ffffff',.6)]};
-const FORMES_N={ma:'Vague',ph:'Planète',me:'Pendule',ch:'Atome',bi:'ADN',in:'Cube',ig:'Engrenages',an:'Bulles',sc:'Œil',en:'Cellule',mb:'Nœud',lu:'Prisme',co:'Halo',pe:'Feuilles'};
+const FORMES_N={ma:'Vague',ph:'Planète',me:'Pendule',ch:'Atome',bi:'ADN',in:'Cube',ig:'Engrenages',an:'Bulles',sc:'Œil',en:'Cellule',mb:'Nœud',lu:'Prisme',co:'Halo',pe:'Feuilles',ea:'Molécule d’eau',so:'Système solaire',ga:'Galaxie',cr:'Cœur',ho:'Montre',pa:'Papillon',eo:'Éolienne',sa:'Sablier',fu:'Fusée',li:'Livre',fl:'Fleur',ba:'Ballon',no:'Musique',to:'Tornade'};
 
 /* ---------- Réglages ---------- */
 const INKS0=['ink','#7f9cff','#ff7d72','#4fdc94','#b48cff','#ffb15c','#ff8fc6','#5fdcee'],FLUO=['#ffe03d','#8ff07c','#ff9ad5','#7fd8ff','#ffb066'];
@@ -35,7 +35,7 @@ const pushR=()=>ucol&&serial('reglages',()=>ucol.doc('reglages').set({reg:JSON.s
 let ACC='#5f80ff';
 function setAcc(h,anim=true){const p=palette(R.acc||h),st=root.style;root.classList.toggle('anim',anim);ACC=p[1];st.setProperty('--c',p[1]);st.setProperty('--c2',p[2]);st.setProperty('--d',R.theme==='clair'?mixc(p[1],'#f4f3f8',.8):R.theme==='noir'?'#000000':p[0]);st.setProperty('--e',lum(p[1])<.38?'#ffffff':'#0a0a12')}
 const FONTS=['Syne','Figtree','Space Grotesk','Unbounded','Instrument Serif','Caveat'];
-function applyR(){root.classList.toggle('clair',R.theme==='clair');root.classList.toggle('noir',R.theme==='noir');root.style.setProperty('--ft',`"${FONTS.includes(R.font)?R.font:'Syne'}"`);SCENE.clair=R.theme==='clair';SCENE.noir=R.theme==='noir';SCENE.fige=!R.anim;$('dock').className={haut:'haut2',gauche:'gauche',droite:'droite'}[R.dock]||'';
+function applyR(){root.classList.toggle('clair',R.theme==='clair');root.classList.toggle('noir',R.theme==='noir');root.style.setProperty('--ft',`"${FONTS.includes(R.font)?R.font:'Syne'}"`);SCENE.clair=R.theme==='clair';SCENE.noir=R.theme==='noir';SCENE.fige=!R.anim;SCENE.force=!!R.animf;$('dock').className={haut:'haut2',gauche:'gauche',droite:'droite'}[R.dock]||'';
   if(book){setAcc(book.color);size();clamp();options();redraw()}else{if(vue==='hub')teinte();else setAcc(books.values().next().value?.color);options()}}
 
 /* ---------- Papier numérique ---------- */
@@ -418,7 +418,7 @@ function reglages(){const d=el('<div><h2>Réglages</h2></div>'),sec=t=>{const x=
   chipset(sec('Motif du papier'),{0:'Discret',1:'Normal',2:'Marqué'},R.motif,v=>set('motif',+v));
   const st={p:R.p,t:R.t,g:R.g},pp=paperPick(st,()=>ACC,()=>{Object.assign(R,st);saveR()});pp.querySelector('h3').textContent='Papier des nouveaux cahiers';d.append(pp);
   chipset(sec('Schémas et formes animés'),{1:'Bougent',0:'Figés'},+enVie(),v=>{set('vie',v==='1');if(book)redraw()});
-  chipset(sec('Animation 3D de l’accueil'),{1:'Active',0:'Figée'},+R.anim,v=>set('anim',v==='1'));
+  chipset(sec('Animation 3D de l’accueil'),{1:'Active',0:'Figée'},+(R.anim&&(R.animf||!REDUIT())),v=>{R.animf=v==='1';set('anim',v==='1');applyR();SCENE.go()});
   chipset(sec('Le doigt'),{1:'Écrit',0:'Déplace la page'},+finger,v=>{finger=v==='1';keep();options()});
   const sv=sec('Sauvegarde et transfert'),s1=el('<button class="chip">Sauvegarder tous mes cahiers</button>'),s2=el('<button class="chip">Importer un fichier</button>'),fi=el('<input type="file" accept=".json,application/json" hidden>');s1.disabled=!dl;s1.onclick=()=>sauver();s2.onclick=()=>fi.click();const s3=el('<button class="chip">Transférer des cahiers</button>');s3.onclick=transferer;sv.append(s3);fi.onchange=()=>fi.files[0]&&restaurer(fi.files[0]);sv.append(s1,s2,fi);
   const e=el('<div class="row foot"><button class="b" style="margin-right:auto">Tout remettre par défaut</button><button class="b c">OK</button></div>');e.firstChild.onclick=()=>{R={...R0};saveR();reglages()};e.lastChild.onclick=()=>dlg.close();show(d,e)}
@@ -685,7 +685,9 @@ function ecrire(c,it,t){const{i,n}=it.an,T=Math.min(12,1.2+n*.35),u=(t%(T+2.2))/
 
 /* ---------- Le calque animé, posé au-dessus de la page ---------- */
 const calque=$('vie'),Q2=calque.getContext('2d');let vraf=0,vus0=null,vusK=null,peint0=false;
-const enVie=()=>R.vie??!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const REDUIT=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,enVie=()=>R.vie??!REDUIT();
+/* iPad réglé sur « Réduire les animations » : on demande une seule fois */
+function demandeAnim(){if(!REDUIT()||R.animf!==undefined||book||dlg.open)return;const d=el('<div><h2>Activer les animations ?</h2><p>Ton iPad est réglé sur « Réduire les animations », alors les formes et les schémas restent figés ici.</p><div class="row foot"><button class="b">Laisser figé</button><button class="b c">Activer ici</button></div></div>'),[a,b]=d.querySelectorAll('button'),f=v=>{R.animf=v;R.vie=v;if(v)R.anim=true;saveR();applyR();SCENE.go();dlg.close()};a.onclick=()=>f(false);b.onclick=()=>f(true);show(d)}
 const bougeT=it=>(it.t==='a'||it.an)&&it.pz==null;
 const estVivant=it=>bougeT(it)&&enVie();
 const cadreV=it=>{const b=it.an?it.an.b:bb(it),m=it.an?200:0;return[b[0]-m,b[1]-m,b[2]+m,b[3]+m]},croise=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
@@ -930,7 +932,7 @@ if(window.SITE){$('nCours').hidden=$('bCours').hidden=false;addEventListener('ha
 if(T[tool].c)lastInk=tool;
 applyR();
 document.fonts?.ready.then(()=>book&&redraw());document.fonts?.load?.('500 30px Figtree').catch(()=>{});
-(async()=>{await openDB;for(const id of await lget('index')||[]){const b=await lget('nb:'+id);if(b)books.set(id,b)}shelf();voir('hub');if(window.SITE)lireLien();
+(async()=>{await openDB;for(const id of await lget('index')||[]){const b=await lget('nb:'+id);if(b)books.set(id,b)}shelf();voir('hub');if(window.SITE)lireLien();setTimeout(demandeAnim,600);
   const h=window.claude?.hot,start=d=>{const b=books.get(d?.b);if(b&&!b.del&&!book)enter(b)};h?.snapshot?.(()=>{store();return{b:book?.id}});h?.ready?h.ready(start):start(h?.data);
   if(window.SITE)SITE({el,show,dlg,toast,$,pret:x=>dl=x});
   connect().catch(()=>{cloudErr=true});window.claude?.use?.('downloads').then(x=>x&&(dl=x)).catch(()=>{})})();

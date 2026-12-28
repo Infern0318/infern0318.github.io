@@ -1,7 +1,12 @@
 /* Ce qui est propre au site : installation, mode hors ligne, enregistrement des fichiers. */
 window.SITE=({el,show,dlg,toast,$,pret})=>{
   navigator.storage?.persist?.().catch(()=>{});
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker'in navigator){const sw=navigator.serviceWorker,avant=!!sw.controller;let maj=false;
+    sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{}))).catch(()=>{});
+    /* Nouvelle version prête : on recharge tout seul, sauf si un cahier est ouvert */
+    const recharge=()=>{if(maj&&$('ed').hidden&&$('cours').hidden&&!dlg.open){maj=false;location.reload()}};
+    sw.addEventListener('controllerchange',()=>{if(!avant)return;maj=true;if(!$('ed').hidden)toast('Mise à jour prête : elle s’installe quand tu quittes ce cahier');recharge()});
+    $('back').addEventListener('click',()=>setTimeout(recharge,900))}
   /* iPad n'ouvre la feuille de partage que juste après un toucher : on prépare le fichier, puis on propose un bouton. */
   pret({save:({filename,data})=>new Promise((ok,non)=>{
     const f=new File([data],filename,{type:{png:'image/png',pdf:'application/pdf',json:'application/json'}[filename.split('.').pop()]||''});
