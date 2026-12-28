@@ -15,3 +15,5 @@ Pour les cartes créées dans Mes cahiers, garder aussi dans `app.js` : `CARTES_
 Pour les transferts entre appareils, garder aussi `importe` et son appel dans `pretes` (`app.js`).
 
 `cours-plus.js` ajoute des chapitres (chimie ch7 à ch14, bi7, ig5, ma7) à leur place dans chaque matière, plus les exercices des polys et TD. Il se charge après les autres `cours-*.js` et doit rester dans `index.html` et `sw.js`.
+
+**Schémas vivants (Mes cahiers).** Un schéma animé est un seul élément `{t:'a',k:nom,x,y,X,Y,n,v,pz}` dessiné par `ANIM.D[nom].f(t)` sur le calque `#vie`. Tout autre élément peut porter `an:{k,v,b,i,n}` (mouvement donné par le bouton Animer). La boucle s'arrête seule quand rien ne bouge à l'écran.
