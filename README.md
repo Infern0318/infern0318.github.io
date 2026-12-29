@@ -17,3 +17,9 @@ Pour les transferts entre appareils, garder aussi `importe` et son appel dans `p
 `cours-plus.js` ajoute des chapitres (chimie ch7 à ch14, bi7, ig5, ma7) à leur place dans chaque matière, plus les exercices des polys et TD. Il se charge après les autres `cours-*.js` et doit rester dans `index.html` et `sw.js`.
 
 **Schémas vivants (Mes cahiers).** Un schéma animé est un seul élément `{t:'a',k:nom,x,y,X,Y,n,v,pz}` dessiné par `ANIM.D[nom].f(t)` sur le calque `#vie`. Tout autre élément peut porter `an:{k,v,b,i,n}` (mouvement donné par le bouton Animer). La boucle s'arrête seule quand rien ne bouge à l'écran.
+
+## Explications et vidéos
+
+- `explic.js` : pour chaque exercice, `[méthode, [pourquoi de chaque étape], à retenir]`, rangé par identifiant (`chapitre-hash(énoncé)`). Changer un énoncé change son identifiant : il faut alors changer aussi la clé ici. Il doit y avoir autant de « pourquoi » que d'étapes.
+- `videos.js` : liens YouTube, placés à la fin de la section dont le titre commence par le premier champ.
+- Les deux se chargent avant `app.js` et doivent rester dans `FICHIERS` de `sw.js`.

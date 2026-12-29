@@ -72,6 +72,8 @@ nav::before{content:"";position:absolute;inset:-34px 0 0;background:linear-gradi
 dialog{border:0;padding:20px 18px 28px;margin:auto auto 0;width:100%;max-width:640px;max-height:88%;border-radius:28px 28px 0 0;background:color-mix(in srgb,var(--d) 60%,#15151b);color:var(--ink);overflow:auto}dialog::backdrop{background:rgb(0 0 0/.5)}dialog>*{margin-bottom:14px}
 .rep{white-space:pre-wrap;overflow-wrap:break-word}.err{color:var(--ko);font-weight:600}
 .jeu{display:flex;gap:4px;align-items:end;height:64px;margin:6px 0 2px}.jeu div{flex:1;border-radius:5px 5px 2px 2px;background:var(--c);min-height:4px}.jeu div.v{background:var(--lin)}
+.met{border-radius:16px;background:var(--pan)}.met summary{min-height:48px;padding:12px 16px;font-weight:600;cursor:pointer}.met p{padding:0 16px 16px}.pq{margin-top:6px;padding-left:12px;border-left:2px solid var(--c);color:var(--mut);font-size:16px;overflow-wrap:break-word}.ret .k{display:block;margin-bottom:2px}.ret{border-radius:16px;padding:14px 16px;margin-bottom:14px;background:color-mix(in srgb,var(--c) 20%,#15151c)}
+.vid{display:flex;gap:14px;align-items:center;min-height:64px;padding:12px 14px;border-radius:18px;background:var(--pan);color:inherit;text-decoration:none}.vid svg{flex:none;width:44px;height:44px;padding:10px;border-radius:14px;background:var(--c);fill:var(--e)}.vid b,.vid .m{display:block}.vid .m{font-size:14px;margin-top:2px}
 </style>
 <main id="vue"><h1>Partiels L1</h1><p class="m">Ouverture de tes cours…</p></main>
 <nav aria-label="Navigation"><div id="nav"></div></nav>
@@ -80,6 +82,7 @@ dialog{border:0;padding:20px 18px 28px;margin:auto auto 0;width:100%;max-width:6
 <script src="katex/mhchem.min.js"></script>
 <script src="cours-maths.js"></script><script src="cours-physique-chimie.js"></script><script src="cours-bio-info-inge.js"></script><script src="cours-semestre2.js"></script><script src="cours-plus.js"></script>
 <script src="plus-maths.js"></script><script src="plus-physique-chimie.js"></script><script src="plus-autres.js"></script>
+<script src="explic.js"></script><script src="videos.js"></script>
 <script src="schemas.js"></script><script src="scene.js"></script><script src="app.js"></script><script src="notes.js"></script>
 <script>if('serviceWorker'in navigator){const avant=navigator.serviceWorker.controller,t=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(avant&&Date.now()-t<15000)location.reload()});navigator.serviceWorker.register('sw.js')}navigator.storage?.persist?.()</script>
 </body></html>
