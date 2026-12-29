@@ -191,7 +191,7 @@ const restaurer=()=>{try{const j=JSON.parse($('#svt').value);if(!j.st?.cartes)th
 const A={
 ferme,regl:reglages,imcopie,imcolle,exporter,restaurer,pt:d=>vers(+d.i),pas:d=>vers(hubM().findIndex(m=>m.id==hub)+ +d.d),importer,imok,demander,
 session:d=>lancer({m:d.m,ch:d.ch,n:d.n}),flip:()=>{if(glissé)return;$('#fc').classList.toggle('re');$('#no').style.visibility='visible'},note:d=>partir(+d.n),encore:()=>lancer(ses.sc),reprendre:()=>{ses=reprise();rendre()},quitter:()=>{figer();ses=null;go('accueil')},
-sem:d=>{st.sem=+d.n;if(!d.r)hub=null;st.sts=Date.now();save();rendre();if(d.r)reglages()},ong:d=>{ong=d.k;rendre();scrollTo(0,0);place(0)},vers:d=>{ongN=d.k;go('c-'+d.id)},refaire:()=>{delete st.qp[qz.c];save();rendre();scrollTo(0,0)},
+sem:d=>{st.sem=+d.n;if(!d.r)hub=null;st.sts=Date.now();save();rendre();if(d.r)reglages()},ong:d=>{ong=d.k;rendre();scrollTo(0,0);place(0)},vers:d=>{ongN=d.k;go('c-'+d.id)},refaire:()=>{st.qp[qz.c]=null;save();rendre();scrollTo(0,0)},
 lu:d=>{if(st.lus[d.id])delete st.lus[d.id];else{st.lus[d.id]=Date.now();compte()}save();rendre()},
 rep:(d,b)=>{const q=qcmDe(chap(d.c)).find(q=>q.id==d.q),z=b.closest('.q'),i=+d.i,p=st.qp[d.c];if(p.r[q.id]!=null)return;p.r[q.id]=i;z.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(o.dataset.i=='0')o.classList.add('ok')});if(i)b.classList.add('ko');z.querySelector('.x').innerHTML=juste(q,i);qz.f++;if(!i)qz.ok++;$('#qzt').textContent=qz.f+' sur '+qz.n;$('#qzb').style.width=100*qz.f/qz.n+'%';if(qz.f==qz.n)finQcm();compte();save()},
 ind:d=>{const x=trouve(d);$('#x-'+x.id+' .ii').innerHTML='<div class="def">'+T(x.i||'Relis le cours du chapitre.')+'</div>'},
