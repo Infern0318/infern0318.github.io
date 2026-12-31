@@ -23,3 +23,7 @@ Pour les transferts entre appareils, garder aussi `importe` et son appel dans `p
 - `explic.js` : pour chaque exercice, `[méthode, [pourquoi de chaque étape], à retenir]`, rangé par identifiant (`chapitre-hash(énoncé)`). Changer un énoncé change son identifiant : il faut alors changer aussi la clé ici. Il doit y avoir autant de « pourquoi » que d'étapes.
 - `videos.js` : liens YouTube, placés à la fin de la section dont le titre commence par le premier champ.
 - Les deux se chargent avant `app.js` et doivent rester dans `FICHIERS` de `sw.js`.
+
+## Carbone
+
+Le dossier `carbone/` contient l'éditeur de code (Python, JavaScript, React, sites web). Il a son propre `sw.js` et ne dépend pas des deux autres apps. À chaque modification d'un fichier, changer la version `APP` en tête de `carbone/sw.js`, sinon l'iPad garde l'ancienne.

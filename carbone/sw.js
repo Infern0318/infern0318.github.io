@@ -1,0 +1,12 @@
+/* L'app est gardée sur l'iPad dès l'ouverture ; Python et la mise en forme le sont à leur première utilisation. */
+const APP='carbone-0735c0d531',GROS='carbone-gros-9f1682efca',FICHIERS=["./", "index.html", "app.js", "runtime.js", "style.js", "templates.js", "py-worker.js", "manifest.webmanifest", "vendor/lib.js", "vendor/react.js", "vendor/react-dom.js", "vendor/fonts/figtree-latin-400-normal.woff2", "vendor/fonts/figtree-latin-600-normal.woff2", "vendor/fonts/fira-code-latin-400-normal.woff2", "vendor/fonts/fira-code-latin-700-normal.woff2", "vendor/fonts/fonts.css", "vendor/fonts/ibm-plex-mono-latin-400-normal.woff2", "vendor/fonts/ibm-plex-mono-latin-700-normal.woff2", "vendor/fonts/instrument-sans-latin-400-normal.woff2", "vendor/fonts/instrument-sans-latin-600-normal.woff2", "vendor/fonts/jetbrains-mono-latin-400-normal.woff2", "vendor/fonts/jetbrains-mono-latin-700-normal.woff2", "vendor/fonts/space-grotesk-latin-400-normal.woff2", "vendor/fonts/space-grotesk-latin-600-normal.woff2", "vendor/fonts/space-mono-latin-400-normal.woff2", "vendor/fonts/space-mono-latin-700-normal.woff2", "vendor/fonts/syne-latin-400-normal.woff2", "vendor/fonts/syne-latin-600-normal.woff2", "vendor/fonts/unbounded-latin-400-normal.woff2", "vendor/fonts/unbounded-latin-600-normal.woff2", "vendor/fonts/victor-mono-latin-400-normal.woff2", "vendor/fonts/victor-mono-latin-700-normal.woff2", "icones/citron-180.png", "icones/corail-180.png", "icones/corail-192.png", "icones/corail-512.png", "icones/cyan-180.png", "icones/or-180.png", "icones/rose-180.png", "icones/violet-180.png"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FICHIERS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('carbone-')&&x!==APP&&x!==GROS).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;
+  e.respondWith((async()=>{
+    const hit=await (await caches.open(APP)).match(r,{ignoreSearch:true});if(hit)return hit;
+    const gros=await caches.open(GROS),vu=await gros.match(r);if(vu)return vu;
+    const rep=await fetch(r);if(rep.ok&&r.url.includes('/vendor/'))gros.put(r,rep.clone()).catch(()=>{});return rep;
+  })());
+});
