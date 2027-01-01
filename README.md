@@ -18,6 +18,10 @@ Pour les transferts entre appareils, garder aussi `importe` et son appel dans `p
 
 **Schémas vivants (Mes cahiers).** Un schéma animé est un seul élément `{t:'a',k:nom,x,y,X,Y,n,v,pz}` dessiné par `ANIM.D[nom].f(t)` sur le calque `#vie`. Tout autre élément peut porter `an:{k,v,b,i,n}` (mouvement donné par le bouton Animer). La boucle s'arrête seule quand rien ne bouge à l'écran.
 
+## Annales
+
+`annales.js` contient les sujets corrigés : un `annale(matière, identifiant, titre, minutes, cours, exercices)` par sujet, avec ses explications et ses schémas. Il se charge après `schemas.js` et avant `app.js`, et doit rester dans `FICHIERS` de `sw.js`. Ajouter aussi le chapitre dans `cahiers/chapitres.js`.
+
 ## Explications et vidéos
 
 - `explic.js` : pour chaque exercice, `[méthode, [pourquoi de chaque étape], à retenir]`, rangé par identifiant (`chapitre-hash(énoncé)`). Changer un énoncé change son identifiant : il faut alors changer aussi la clé ici. Il doit y avoir autant de « pourquoi » que d'étapes.
