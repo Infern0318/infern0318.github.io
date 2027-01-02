@@ -156,14 +156,53 @@ li {
   opacity: 0.6;
 }
 ` } },
-{ id: 'forge', tag: 'java', color: 's', name: 'Mod Minecraft', desc: 'Forge 1.20.1 : écriture seulement, à compiler ailleurs', open: 'src/main/java/com/example/monmod/MonMod.java', files: {
+{ id: 'forge', tag: 'java', color: 's', name: 'Mod Minecraft', desc: 'Forge 1.20.1, avec un premier objet', open: 'src/main/java/com/example/monmod/MonMod.java', files: {
 'LISEZMOI.md': `# Mon mod (Forge 1.20.1)
 
-Ces fichiers se copient dans le dossier du MDK Forge 1.20.1.
-Un mod Forge ne se compile pas dans le navigateur : écris ici, exporte le projet
-en .zip, puis lance \`gradlew build\` là où tu compiles d'habitude.
+Pour le compiler sans PC : menu du projet, « Compiler le mod » (version écran
+d'accueil, avec GitHub connecté). Sur un PC : \`gradle build\` avec Java 17.
 
 À changer : \`monmod\`, \`com.example\` et le nom affiché.
+Texture à ajouter : src/main/resources/assets/monmod/textures/item/rubis.png
+`, 'settings.gradle': `pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+}
+
+rootProject.name = 'monmod'
+`, 'gradle.properties': `org.gradle.jvmargs=-Xmx3G
+org.gradle.daemon=false
+`, 'build.gradle': `plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+version = '1.0.0'
+group = 'com.example.monmod'
+
+base {
+    archivesName = 'monmod'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+}
+
+tasks.named('jar', Jar).configure {
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
 `, 'src/main/java/com/example/monmod/MonMod.java': `package com.example.monmod;
 
 import net.minecraft.world.item.CreativeModeTabs;

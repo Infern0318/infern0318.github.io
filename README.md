@@ -31,3 +31,5 @@ Pour les transferts entre appareils, garder aussi `importe` et son appel dans `p
 ## Carbone
 
 Le dossier `carbone/` contient l'éditeur de code (Python, JavaScript, React, sites web). Il a son propre `sw.js` et ne dépend pas des deux autres apps. À chaque modification d'un fichier, changer la version `APP` en tête de `carbone/sw.js`, sinon l'iPad garde l'ancienne.
+
+L'assistant (`carbone/ai.js`) parle à Claude, ChatGPT ou Nexus avec les clés que chacun enregistre dans son navigateur : ne jamais mettre de clé dans ce dépôt, il est public. `carbone/github.js` ouvre un dépôt, envoie les changements et compile un mod avec GitHub Actions.
